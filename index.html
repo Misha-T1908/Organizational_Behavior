@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>📚 I/O Psychology - Exam Study Guide</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>📚 I/O Psychology — Exam Study Guide</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&family=Source+Sans+3:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
@@ -23,12 +25,17 @@
     --highlight4: #d4e4f7;
     --border: #d4c5a9;
     --shadow: rgba(0,0,0,0.08);
-    --sidebar-w: 320px;
+    --sidebar-w: 300px;
     --red-line: #e8c4c4;
     --blue-line: #c5d4e8;
+    --topbar-h: 56px;
+    --bottomnav-h: 60px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+  html { scroll-behavior: smooth; }
 
   body {
     font-family: 'Source Sans 3', sans-serif;
@@ -37,886 +44,839 @@
     line-height: 1.7;
     font-size: 16px;
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
   }
 
-  /* ─── TOP BAR ─── */
+  /* ═══════════ TOP BAR ═══════════ */
   .topbar {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
-    background: linear-gradient(135deg, #2c3e50, #34495e);
-    color: #fff;
-    padding: 0 24px;
-    height: 56px;
-    display: flex; align-items: center; justify-content: space-between;
+    position: fixed; top:0; left:0; right:0; z-index:1000;
+    background: linear-gradient(135deg,#2c3e50,#34495e);
+    color:#fff;
+    height: var(--topbar-h);
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 0 12px;
     box-shadow: 0 2px 12px rgba(0,0,0,0.25);
   }
+  .topbar-left { display:flex; align-items:center; gap:8px; min-width:0; flex:1; }
   .topbar-title {
-    font-family: 'Merriweather', serif;
-    font-size: 18px; font-weight: 700;
-    display: flex; align-items: center; gap: 10px;
+    font-family:'Merriweather',serif;
+    font-size:15px; font-weight:700;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
-  .topbar-title .emoji { font-size: 24px; }
-  .topbar-actions { display: flex; gap: 8px; align-items: center; }
-
-  .search-box {
-    background: rgba(255,255,255,0.15);
-    border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 20px;
-    padding: 6px 14px;
-    color: #fff;
-    font-size: 14px;
-    width: 220px;
-    outline: none;
-    transition: all .3s;
-  }
-  .search-box::placeholder { color: rgba(255,255,255,0.5); }
-  .search-box:focus { background: rgba(255,255,255,0.25); width: 280px; }
+  .topbar-right { display:flex; gap:4px; align-items:center; flex-shrink:0; }
 
   .btn-icon {
-    background: rgba(255,255,255,0.1);
-    border: none; color: #fff;
-    width: 36px; height: 36px;
-    border-radius: 50%;
-    cursor: pointer;
-    font-size: 18px;
-    display: flex; align-items: center; justify-content: center;
+    background:rgba(255,255,255,0.1);
+    border:none; color:#fff;
+    width:40px; height:40px;
+    border-radius:50%;
+    cursor:pointer;
+    font-size:18px;
+    display:flex; align-items:center; justify-content:center;
+    transition:all .2s;
+    flex-shrink:0;
+    -webkit-appearance:none;
+  }
+  .btn-icon:active { background:rgba(255,255,255,0.3); transform:scale(0.92); }
+
+  /* ═══════════ BOTTOM NAV (MOBILE) ═══════════ */
+  .bottom-nav {
+    display:none;
+    position:fixed; bottom:0; left:0; right:0;
+    background:#2c3e50;
+    z-index:1000;
+    padding-bottom: var(--safe-bottom);
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.2);
+  }
+  .bottom-nav-inner {
+    display:flex; justify-content:space-around; align-items:center;
+    height: var(--bottomnav-h);
+  }
+  .bnav-item {
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    background:none; border:none; color:rgba(255,255,255,0.5);
+    font-size:10px; font-weight:600;
+    cursor:pointer;
+    padding:6px 12px;
     transition: all .2s;
+    font-family:'Source Sans 3',sans-serif;
+    -webkit-appearance:none;
   }
-  .btn-icon:hover { background: rgba(255,255,255,0.25); }
+  .bnav-item .bnav-icon { font-size:20px; }
+  .bnav-item.active, .bnav-item:active { color:#fff; }
+  .bnav-item.active .bnav-icon { transform:scale(1.15); }
 
-  /* ─── SIDEBAR ─── */
+  /* ═══════════ SIDEBAR / DRAWER ═══════════ */
+  .sidebar-overlay {
+    display:none; position:fixed; top:0; left:0; right:0; bottom:0;
+    background:rgba(0,0,0,0.5); z-index:1100;
+    opacity:0; transition: opacity .3s;
+  }
+  .sidebar-overlay.active { display:block; opacity:1; }
+
   .sidebar {
-    position: fixed; top: 56px; left: 0; bottom: 0;
+    position:fixed; top:0; bottom:0; left:0;
     width: var(--sidebar-w);
-    background: #2c3e50;
-    overflow-y: auto;
-    z-index: 900;
+    max-width: 85vw;
+    background:#2c3e50;
+    z-index:1200;
+    transform: translateX(-100%);
     transition: transform .35s cubic-bezier(.4,0,.2,1);
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255,255,255,0.2) transparent;
+    overflow-y:auto;
+    -webkit-overflow-scrolling: touch;
+    display:flex; flex-direction:column;
   }
-  .sidebar::-webkit-scrollbar { width: 5px; }
-  .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
-
-  .sidebar.collapsed { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
 
   .sidebar-header {
-    padding: 20px 20px 12px;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding:20px 16px 14px;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+    display:flex; align-items:center; justify-content:space-between;
+    flex-shrink:0;
   }
   .sidebar-header h3 {
-    color: rgba(255,255,255,0.5);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    font-weight: 600;
+    color:rgba(255,255,255,0.5);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:2px; font-weight:600;
+  }
+  .sidebar-close {
+    background:rgba(255,255,255,0.1);
+    border:none; color:#fff;
+    width:32px; height:32px; border-radius:50%;
+    font-size:16px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
   }
 
-  .toc-list { padding: 8px 0; }
+  .toc-list { flex:1; overflow-y:auto; padding:8px 0; }
 
-  .toc-chapter {
-    padding: 0;
-    border-bottom: 1px solid rgba(255,255,255,0.04);
-  }
+  .toc-chapter { border-bottom:1px solid rgba(255,255,255,0.04); }
   .toc-chapter-title {
-    display: flex; align-items: center; gap: 10px;
-    padding: 12px 20px;
-    color: rgba(255,255,255,0.85);
-    font-size: 14px; font-weight: 600;
-    cursor: pointer;
-    transition: all .2s;
-    border-left: 3px solid transparent;
+    display:flex; align-items:center; gap:10px;
+    padding:14px 16px;
+    color:rgba(255,255,255,0.85);
+    font-size:14px; font-weight:600;
+    cursor:pointer;
+    transition:all .2s;
+    border-left:3px solid transparent;
+    min-height:48px;
   }
-  .toc-chapter-title:hover {
-    background: rgba(255,255,255,0.05);
-    color: #fff;
-  }
+  .toc-chapter-title:active { background:rgba(255,255,255,0.08); }
   .toc-chapter-title.active {
-    background: rgba(255,255,255,0.08);
-    border-left-color: var(--accent);
-    color: #fff;
+    background:rgba(255,255,255,0.08);
+    border-left-color:var(--accent); color:#fff;
   }
   .toc-chapter-num {
-    background: rgba(255,255,255,0.1);
-    color: rgba(255,255,255,0.6);
-    width: 26px; height: 26px;
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 700;
-    flex-shrink: 0;
+    background:rgba(255,255,255,0.1);
+    color:rgba(255,255,255,0.6);
+    width:28px; height:28px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; flex-shrink:0;
   }
   .toc-chapter-title.active .toc-chapter-num {
-    background: var(--accent);
-    color: #fff;
+    background:var(--accent); color:#fff;
   }
-  .toc-sub-list {
-    max-height: 0; overflow: hidden;
-    transition: max-height .35s ease;
-  }
-  .toc-sub-list.open { max-height: 800px; }
+  .toc-sub-list { max-height:0; overflow:hidden; transition:max-height .35s ease; }
+  .toc-sub-list.open { max-height:600px; }
   .toc-sub-item {
-    display: block;
-    padding: 7px 20px 7px 56px;
-    color: rgba(255,255,255,0.5);
-    font-size: 13px;
-    cursor: pointer;
-    transition: all .2s;
-    text-decoration: none;
-    border-left: 3px solid transparent;
+    display:block;
+    padding:10px 16px 10px 52px;
+    color:rgba(255,255,255,0.5);
+    font-size:14px;
+    cursor:pointer;
+    transition:all .2s;
+    text-decoration:none;
+    border-left:3px solid transparent;
+    min-height:44px;
+    display:flex; align-items:center;
   }
-  .toc-sub-item:hover {
-    color: rgba(255,255,255,0.9);
-    background: rgba(255,255,255,0.03);
-  }
-  .toc-sub-item.active {
-    color: #fff;
-    border-left-color: var(--accent2);
-    background: rgba(255,255,255,0.05);
-  }
+  .toc-sub-item:active { color:#fff; background:rgba(255,255,255,0.05); }
+  .toc-sub-item.active { color:#fff; border-left-color:var(--accent2); }
 
-  /* Progress bar in sidebar */
   .progress-section {
-    padding: 16px 20px;
-    border-top: 1px solid rgba(255,255,255,0.08);
-    position: sticky; bottom: 0;
-    background: #263545;
+    padding:14px 16px;
+    border-top:1px solid rgba(255,255,255,0.08);
+    background:#263545;
+    flex-shrink:0;
   }
   .progress-label {
-    color: rgba(255,255,255,0.5);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 6px;
-    display: flex; justify-content: space-between;
+    color:rgba(255,255,255,0.5);
+    font-size:11px; text-transform:uppercase;
+    letter-spacing:1px; margin-bottom:6px;
+    display:flex; justify-content:space-between;
   }
-  .progress-bar {
-    width: 100%; height: 4px;
-    background: rgba(255,255,255,0.1);
-    border-radius: 2px; overflow: hidden;
-  }
-  .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--accent), #e74c3c);
-    border-radius: 2px;
-    width: 0%; transition: width .5s;
-  }
+  .progress-bar { width:100%; height:4px; background:rgba(255,255,255,0.1); border-radius:2px; overflow:hidden; }
+  .progress-fill { height:100%; background:linear-gradient(90deg,var(--accent),#e74c3c); border-radius:2px; width:0%; transition:width .5s; }
 
-  /* ─── MAIN CONTENT ─── */
+  /* ═══════════ SEARCH PANEL ═══════════ */
+  .search-panel {
+    display:none; position:fixed; top:0; left:0; right:0; bottom:0;
+    background:var(--paper); z-index:2000;
+    flex-direction:column;
+  }
+  .search-panel.active { display:flex; }
+  .search-panel-header {
+    display:flex; align-items:center; gap:8px;
+    padding:8px 12px;
+    background:linear-gradient(135deg,#2c3e50,#34495e);
+    flex-shrink:0;
+  }
+  .search-panel-input {
+    flex:1; background:rgba(255,255,255,0.15);
+    border:1px solid rgba(255,255,255,0.2);
+    border-radius:24px;
+    padding:10px 16px;
+    color:#fff; font-size:16px;
+    outline:none;
+    font-family:'Source Sans 3',sans-serif;
+  }
+  .search-panel-input::placeholder { color:rgba(255,255,255,0.5); }
+  .search-cancel {
+    background:none; border:none; color:rgba(255,255,255,0.8);
+    font-size:14px; font-weight:600; cursor:pointer;
+    padding:8px 4px;
+    font-family:'Source Sans 3',sans-serif;
+  }
+  .search-panel-results {
+    flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:8px 0;
+  }
+  .sr-item {
+    padding:14px 16px;
+    border-bottom:1px solid var(--border);
+    cursor:pointer;
+    transition:all .15s;
+    min-height:56px;
+  }
+  .sr-item:active { background:var(--highlight); }
+  .sr-item .sr-chapter {
+    font-size:11px; color:var(--accent);
+    text-transform:uppercase; letter-spacing:1px; font-weight:600;
+  }
+  .sr-item .sr-text { font-size:14px; margin-top:4px; line-height:1.5; }
+  mark { background:var(--highlight); padding:0 2px; border-radius:2px; }
+  .search-empty {
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    height:200px; color:var(--ink-lighter); text-align:center; padding:20px;
+  }
+  .search-empty .search-empty-icon { font-size:48px; margin-bottom:12px; opacity:0.5; }
+
+  /* ═══════════ MAIN CONTENT ═══════════ */
   .main {
-    margin-left: var(--sidebar-w);
-    margin-top: 56px;
-    transition: margin-left .35s cubic-bezier(.4,0,.2,1);
-    min-height: calc(100vh - 56px);
-    display: flex; justify-content: center;
-    padding: 32px;
-  }
-  .main.expanded { margin-left: 0; }
-
-  .book {
-    max-width: 860px;
-    width: 100%;
+    margin-top: var(--topbar-h);
+    min-height:calc(100vh - var(--topbar-h));
+    display:flex; justify-content:center;
+    padding:16px;
+    padding-bottom: calc(16px + var(--bottomnav-h) + var(--safe-bottom));
   }
 
-  /* ─── CHAPTER PAGE ─── */
+  .book { max-width:860px; width:100%; }
+
+  /* ═══════════ CHAPTER PAGE ═══════════ */
   .chapter-page {
-    background: var(--paper);
-    border-radius: 4px;
-    box-shadow: 0 1px 3px var(--shadow), 0 8px 32px var(--shadow);
-    margin-bottom: 32px;
-    position: relative;
-    overflow: hidden;
+    background:var(--paper);
+    border-radius:8px;
+    box-shadow:0 1px 3px var(--shadow), 0 4px 16px var(--shadow);
+    margin-bottom:20px;
+    position:relative;
+    overflow:hidden;
+    opacity:0; transform:translateY(16px);
+    transition: opacity .4s, transform .4s;
   }
+  .chapter-page.visible { opacity:1; transform:translateY(0); }
+
   .chapter-page::before {
-    content: '';
-    position: absolute; top: 0; left: 48px; bottom: 0;
-    width: 1px;
-    background: var(--red-line);
-    opacity: 0.6;
-    z-index: 1;
-  }
-  .chapter-page::after {
-    content: '';
-    position: absolute; top: 0; left: 49px; bottom: 0;
-    width: 1px;
-    background: var(--red-line);
-    opacity: 0.4;
-    z-index: 1;
+    content:''; position:absolute; top:0; left:36px; bottom:0;
+    width:1px; background:var(--red-line); opacity:0.5; z-index:1;
   }
 
-  /* Notebook lines */
   .lined-bg {
-    background-image: repeating-linear-gradient(
-      transparent, transparent 31px, var(--blue-line) 31px, var(--blue-line) 32px
-    );
-    background-size: 100% 32px;
-    background-position: 0 16px;
+    background-image:repeating-linear-gradient(transparent,transparent 31px,var(--blue-line) 31px,var(--blue-line) 32px);
+    background-size:100% 32px;
+    background-position:0 16px;
   }
 
   .chapter-header {
-    background: linear-gradient(135deg, #2c3e50, #34495e);
-    color: #fff;
-    padding: 40px 40px 40px 72px;
-    position: relative;
+    background:linear-gradient(135deg,#2c3e50,#34495e);
+    color:#fff;
+    padding:28px 20px 28px 52px;
+    position:relative;
   }
   .chapter-header .ch-num {
-    font-family: 'Merriweather', serif;
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    opacity: 0.6;
-    margin-bottom: 6px;
+    font-family:'Merriweather',serif;
+    font-size:11px; text-transform:uppercase;
+    letter-spacing:3px; opacity:0.6; margin-bottom:4px;
   }
   .chapter-header h1 {
-    font-family: 'Merriweather', serif;
-    font-size: 28px;
-    font-weight: 900;
-    line-height: 1.3;
+    font-family:'Merriweather',serif;
+    font-size:20px; font-weight:900; line-height:1.3;
   }
   .chapter-header .ch-desc {
-    margin-top: 8px;
-    opacity: 0.7;
-    font-size: 15px;
+    margin-top:6px; opacity:0.7; font-size:13px; line-height:1.4;
   }
   .chapter-header .ch-icon {
-    position: absolute;
-    right: 40px; top: 50%; transform: translateY(-50%);
-    font-size: 64px; opacity: 0.15;
+    position:absolute; right:16px; top:50%; transform:translateY(-50%);
+    font-size:48px; opacity:0.15;
   }
 
-  .chapter-body {
-    padding: 32px 40px 40px 72px;
-  }
+  .chapter-body { padding:20px 16px 24px 48px; }
 
-  /* ─── TYPOGRAPHY ─── */
+  /* ═══════════ TYPOGRAPHY ═══════════ */
   .chapter-body h2 {
-    font-family: 'Merriweather', serif;
-    font-size: 22px; font-weight: 700;
-    color: var(--accent);
-    margin: 36px 0 16px;
-    padding-bottom: 8px;
-    border-bottom: 2px solid var(--accent);
-    display: inline-block;
+    font-family:'Merriweather',serif;
+    font-size:18px; font-weight:700;
+    color:var(--accent);
+    margin:28px 0 12px;
+    padding-bottom:6px;
+    border-bottom:2px solid var(--accent);
+    display:inline-block;
+    max-width:100%;
   }
-  .chapter-body h2:first-child { margin-top: 0; }
+  .chapter-body h2:first-child { margin-top:0; }
 
   .chapter-body h3 {
-    font-family: 'Merriweather', serif;
-    font-size: 17px; font-weight: 700;
-    color: var(--accent2);
-    margin: 28px 0 12px;
-    padding-left: 12px;
-    border-left: 3px solid var(--accent2);
+    font-family:'Merriweather',serif;
+    font-size:16px; font-weight:700;
+    color:var(--accent2);
+    margin:22px 0 10px;
+    padding-left:10px;
+    border-left:3px solid var(--accent2);
   }
 
   .chapter-body h4 {
-    font-size: 15px; font-weight: 700;
-    color: var(--accent4);
-    margin: 20px 0 8px;
+    font-size:14px; font-weight:700;
+    color:var(--accent4);
+    margin:16px 0 6px;
   }
 
   .chapter-body p {
-    margin-bottom: 12px;
-    text-align: justify;
+    margin-bottom:10px;
+    font-size:15px;
+    line-height:1.7;
   }
 
   .chapter-body ul, .chapter-body ol {
-    margin: 8px 0 16px 20px;
+    margin:6px 0 14px 16px;
+    font-size:15px;
   }
-  .chapter-body li {
-    margin-bottom: 6px;
-    position: relative;
-  }
-  .chapter-body ul li::marker { color: var(--accent); }
-  .chapter-body ul ul { margin: 4px 0 4px 16px; }
-  .chapter-body ul ul li::marker { color: var(--accent2); }
+  .chapter-body li { margin-bottom:5px; }
+  .chapter-body ul li::marker { color:var(--accent); }
+  .chapter-body ul ul { margin:4px 0 4px 14px; }
+  .chapter-body ul ul li::marker { color:var(--accent2); }
 
-  /* ─── SPECIAL BLOCKS ─── */
+  blockquote {
+    border-left:3px solid var(--accent4);
+    padding-left:14px; margin:14px 0;
+    font-style:italic; color:var(--ink-light);
+    font-size:14px;
+  }
+
+  /* ═══════════ SPECIAL BLOCKS ═══════════ */
+  .note-box, .key-box, .warning-box, .success-box {
+    padding:12px 14px;
+    margin:14px 0;
+    border-radius:0 8px 8px 0;
+    font-size:13px;
+    line-height:1.6;
+  }
   .note-box {
-    background: var(--highlight);
-    border-left: 4px solid #f1c40f;
-    padding: 14px 18px;
-    margin: 16px 0;
-    border-radius: 0 6px 6px 0;
-    font-size: 14px;
+    background:var(--highlight); border-left:4px solid #f1c40f;
   }
-  .note-box .note-title {
-    font-weight: 700;
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 4px;
-    color: #8a7600;
-  }
-
+  .note-box .note-title { font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; color:#8a7600; }
   .key-box {
-    background: var(--highlight4);
-    border-left: 4px solid var(--accent2);
-    padding: 14px 18px;
-    margin: 16px 0;
-    border-radius: 0 6px 6px 0;
-    font-size: 14px;
+    background:var(--highlight4); border-left:4px solid var(--accent2);
   }
-  .key-box .key-title {
-    font-weight: 700; font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 4px;
-    color: var(--accent2);
-  }
-
+  .key-box .key-title { font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; color:var(--accent2); }
   .warning-box {
-    background: var(--highlight3);
-    border-left: 4px solid var(--accent);
-    padding: 14px 18px;
-    margin: 16px 0;
-    border-radius: 0 6px 6px 0;
-    font-size: 14px;
+    background:var(--highlight3); border-left:4px solid var(--accent);
   }
-  .warning-box .warn-title {
-    font-weight: 700; font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 4px;
-    color: var(--accent);
-  }
-
+  .warning-box .warn-title { font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; color:var(--accent); }
   .success-box {
-    background: var(--highlight2);
-    border-left: 4px solid var(--accent3);
-    padding: 14px 18px;
-    margin: 16px 0;
-    border-radius: 0 6px 6px 0;
-    font-size: 14px;
+    background:var(--highlight2); border-left:4px solid var(--accent3);
   }
-  .success-box .success-title {
-    font-weight: 700; font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 4px;
-    color: var(--accent3);
-  }
+  .success-box .success-title { font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; color:var(--accent3); }
 
-  /* Highlighted text */
-  .hl { background: var(--highlight); padding: 1px 4px; border-radius: 2px; }
-  .hl-blue { background: var(--highlight4); padding: 1px 4px; border-radius: 2px; }
-  .hl-green { background: var(--highlight2); padding: 1px 4px; border-radius: 2px; }
-  .hl-pink { background: var(--highlight3); padding: 1px 4px; border-radius: 2px; }
+  /* Highlight */
+  .hl { background:var(--highlight); padding:1px 3px; border-radius:2px; }
+  .hl-blue { background:var(--highlight4); padding:1px 3px; border-radius:2px; }
+  .hl-green { background:var(--highlight2); padding:1px 3px; border-radius:2px; }
+  .hl-pink { background:var(--highlight3); padding:1px 3px; border-radius:2px; }
 
-  strong { color: var(--ink); }
-  .term { 
-    font-weight: 700; 
-    color: var(--accent); 
-    border-bottom: 1px dashed var(--accent);
-    cursor: help;
-  }
-  .person {
-    font-weight: 600;
-    color: var(--accent4);
-  }
+  .term { font-weight:700; color:var(--accent); border-bottom:1px dashed var(--accent); }
+  .person { font-weight:600; color:var(--accent4); }
   .year {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    background: rgba(0,0,0,0.06);
-    padding: 1px 5px;
-    border-radius: 3px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px; background:rgba(0,0,0,0.06);
+    padding:1px 4px; border-radius:3px;
   }
 
-  /* ─── TABLES ─── */
+  /* ═══════════ TABLES ═══════════ */
+  .table-wrap {
+    overflow-x:auto; -webkit-overflow-scrolling:touch;
+    margin:14px -4px; padding:0 4px;
+  }
   .study-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 16px 0;
-    font-size: 14px;
+    width:100%; border-collapse:collapse;
+    font-size:13px; min-width:360px;
   }
   .study-table th {
-    background: #2c3e50;
-    color: #fff;
-    padding: 10px 14px;
-    text-align: left;
-    font-weight: 600;
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    background:#2c3e50; color:#fff;
+    padding:10px 12px; text-align:left;
+    font-weight:600; font-size:12px;
+    text-transform:uppercase; letter-spacing:0.5px;
+    white-space:nowrap;
+    position:sticky; top:0;
   }
   .study-table td {
-    padding: 10px 14px;
-    border-bottom: 1px solid var(--border);
-    vertical-align: top;
+    padding:10px 12px;
+    border-bottom:1px solid var(--border);
+    vertical-align:top;
   }
-  .study-table tr:nth-child(even) td { background: rgba(0,0,0,0.02); }
-  .study-table tr:hover td { background: var(--highlight); }
+  .study-table tr:nth-child(even) td { background:rgba(0,0,0,0.02); }
 
-  /* ─── FORMULA BOX ─── */
+  /* ═══════════ FORMULA ═══════════ */
   .formula {
-    background: #f5f0e8;
-    border: 2px solid var(--border);
-    padding: 16px 20px;
-    margin: 16px 0;
-    border-radius: 8px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 15px;
-    text-align: center;
-    color: var(--accent);
-    font-weight: 500;
+    background:#f5f0e8; border:2px solid var(--border);
+    padding:14px 16px; margin:14px 0;
+    border-radius:8px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px; text-align:center;
+    color:var(--accent); font-weight:500;
+    overflow-x:auto;
+    white-space:nowrap;
   }
   .formula-label {
-    font-family: 'Source Sans 3', sans-serif;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--ink-lighter);
-    margin-bottom: 6px;
-    font-weight: 600;
+    font-family:'Source Sans 3',sans-serif;
+    font-size:10px; text-transform:uppercase;
+    letter-spacing:1px; color:var(--ink-lighter);
+    margin-bottom:4px; font-weight:600;
+    white-space:normal;
   }
 
-  /* ─── COLLAPSIBLE ─── */
+  /* ═══════════ COLLAPSIBLE ═══════════ */
   .collapsible {
-    margin: 12px 0;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    overflow: hidden;
-    background: #fff;
+    margin:10px 0; border:1px solid var(--border);
+    border-radius:8px; overflow:hidden; background:#fff;
   }
   .collapsible-toggle {
-    width: 100%;
-    padding: 12px 16px;
-    background: var(--paper-dark);
-    border: none;
-    cursor: pointer;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--ink);
-    text-align: left;
-    display: flex; align-items: center; justify-content: space-between;
-    transition: all .2s;
-    font-family: 'Source Sans 3', sans-serif;
+    width:100%; padding:14px 14px;
+    background:var(--paper-dark); border:none;
+    cursor:pointer; font-size:14px; font-weight:600;
+    color:var(--ink); text-align:left;
+    display:flex; align-items:center; justify-content:space-between;
+    font-family:'Source Sans 3',sans-serif;
+    min-height:48px;
+    -webkit-appearance:none;
   }
-  .collapsible-toggle:hover { background: #e8e0d0; }
+  .collapsible-toggle:active { background:#e0d8cc; }
   .collapsible-toggle .arrow {
-    transition: transform .3s;
-    font-size: 12px;
-    color: var(--ink-lighter);
+    transition:transform .3s; font-size:12px; color:var(--ink-lighter);
   }
-  .collapsible-toggle.open .arrow { transform: rotate(180deg); }
-  .collapsible-content {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height .4s ease;
-  }
-  .collapsible-content.open { max-height: 2000px; }
-  .collapsible-inner { padding: 16px; }
+  .collapsible-toggle.open .arrow { transform:rotate(180deg); }
+  .collapsible-content { max-height:0; overflow:hidden; transition:max-height .4s ease; }
+  .collapsible-content.open { max-height:2000px; }
+  .collapsible-inner { padding:14px; }
 
-  /* ─── PHASE TIMELINE ─── */
-  .timeline {
-    position: relative;
-    padding-left: 28px;
-    margin: 16px 0;
-  }
+  /* ═══════════ TIMELINE ═══════════ */
+  .timeline { position:relative; padding-left:24px; margin:14px 0; }
   .timeline::before {
-    content: '';
-    position: absolute;
-    left: 8px; top: 0; bottom: 0;
-    width: 2px;
-    background: var(--accent2);
+    content:''; position:absolute; left:6px; top:0; bottom:0;
+    width:2px; background:var(--accent2);
   }
-  .timeline-item {
-    position: relative;
-    margin-bottom: 20px;
-    padding-left: 20px;
-  }
+  .timeline-item { position:relative; margin-bottom:18px; padding-left:16px; }
   .timeline-item::before {
-    content: '';
-    position: absolute;
-    left: -24px; top: 6px;
-    width: 12px; height: 12px;
-    background: var(--accent2);
-    border-radius: 50%;
-    border: 2px solid var(--paper);
+    content:''; position:absolute;
+    left:-22px; top:6px;
+    width:12px; height:12px;
+    background:var(--accent2); border-radius:50%;
+    border:2px solid var(--paper);
   }
   .timeline-item h4 {
-    margin: 0 0 4px;
-    font-size: 15px;
-    color: var(--accent2);
-    border: none; padding: 0;
+    margin:0 0 4px; font-size:14px;
+    color:var(--accent2); border:none; padding:0;
   }
 
-  /* ─── ARROW PROCESS ─── */
+  /* ═══════════ PROCESS FLOW ═══════════ */
   .process-flow {
-    display: flex;
-    align-items: center;
-    gap: 0;
-    flex-wrap: wrap;
-    margin: 16px 0;
-    font-size: 13px;
+    display:flex; align-items:center; gap:0;
+    flex-wrap:wrap; margin:12px 0; font-size:12px;
   }
   .process-step {
-    background: var(--accent2);
-    color: #fff;
-    padding: 6px 14px;
-    border-radius: 4px;
-    font-weight: 600;
-    white-space: nowrap;
+    background:var(--accent2); color:#fff;
+    padding:6px 10px; border-radius:4px;
+    font-weight:600; white-space:nowrap;
+    margin:2px 0;
   }
-  .process-arrow {
-    color: var(--ink-lighter);
-    padding: 0 6px;
-    font-size: 16px;
-  }
+  .process-arrow { color:var(--ink-lighter); padding:0 4px; font-size:14px; }
 
-  /* ─── TABS ─── */
+  /* ═══════════ TABS ═══════════ */
   .tab-bar {
-    display: flex;
-    border-bottom: 2px solid var(--border);
-    margin-bottom: 16px;
-    gap: 0;
-    overflow-x: auto;
+    display:flex; border-bottom:2px solid var(--border);
+    margin-bottom:14px; gap:0;
+    overflow-x:auto; -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
   }
+  .tab-bar::-webkit-scrollbar { display:none; }
   .tab-btn {
-    padding: 8px 18px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--ink-lighter);
-    border-bottom: 2px solid transparent;
-    margin-bottom: -2px;
-    transition: all .2s;
-    white-space: nowrap;
-    font-family: 'Source Sans 3', sans-serif;
+    padding:10px 14px; background:none; border:none;
+    cursor:pointer; font-size:13px; font-weight:600;
+    color:var(--ink-lighter);
+    border-bottom:2px solid transparent;
+    margin-bottom:-2px;
+    white-space:nowrap;
+    font-family:'Source Sans 3',sans-serif;
+    min-height:44px;
+    -webkit-appearance:none;
   }
-  .tab-btn:hover { color: var(--ink); }
-  .tab-btn.active {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-  }
-  .tab-content { display: none; }
-  .tab-content.active { display: block; }
+  .tab-btn:active { color:var(--ink); }
+  .tab-btn.active { color:var(--accent); border-bottom-color:var(--accent); }
+  .tab-content { display:none; }
+  .tab-content.active { display:block; }
 
-  /* ─── FLASHCARD ─── */
-  .flashcards {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 12px;
-    margin: 16px 0;
-  }
-  .flashcard {
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 16px;
-    cursor: pointer;
-    transition: all .3s;
-    position: relative;
-    min-height: 100px;
-  }
-  .flashcard:hover {
-    box-shadow: 0 4px 16px var(--shadow);
-    transform: translateY(-2px);
-  }
-  .flashcard .fc-question {
-    font-weight: 700;
-    font-size: 14px;
-    color: var(--accent2);
-  }
-  .flashcard .fc-answer {
-    display: none;
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px dashed var(--border);
-    font-size: 13px;
-    color: var(--ink-light);
-  }
-  .flashcard.flipped .fc-question { color: var(--ink-lighter); font-size: 12px; }
-  .flashcard.flipped .fc-answer { display: block; }
-  .flashcard .fc-hint {
-    position: absolute;
-    bottom: 8px; right: 12px;
-    font-size: 11px;
-    color: var(--ink-lighter);
-  }
-
-  /* ─── BADGE/TAG ─── */
-  .tag {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 10px;
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-  .tag-red { background: #fde2e2; color: var(--accent); }
-  .tag-blue { background: #dce8f5; color: var(--accent2); }
-  .tag-green { background: #d4f5e0; color: var(--accent3); }
-  .tag-purple { background: #e8d5f5; color: var(--accent4); }
-
-  /* ─── COMPARISON ─── */
+  /* ═══════════ COMPARISON ═══════════ */
   .comparison {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin: 16px 0;
+    display:grid; grid-template-columns:1fr;
+    gap:10px; margin:14px 0;
   }
   .compare-box {
-    padding: 16px;
-    border-radius: 8px;
-    border: 1px solid;
+    padding:14px; border-radius:8px; border:1px solid;
   }
-  .compare-box.positive {
-    background: #eafaf0;
-    border-color: #b8e6cc;
-  }
-  .compare-box.negative {
-    background: #fdf0f0;
-    border-color: #e6b8b8;
-  }
-  .compare-box h4 {
-    margin: 0 0 8px;
-    font-size: 14px;
-  }
-  .compare-box.positive h4 { color: var(--accent3); }
-  .compare-box.negative h4 { color: var(--accent); }
-  .compare-box ul { margin: 0; padding-left: 16px; font-size: 13px; }
+  .compare-box.positive { background:#eafaf0; border-color:#b8e6cc; }
+  .compare-box.negative { background:#fdf0f0; border-color:#e6b8b8; }
+  .compare-box h4 { margin:0 0 6px; font-size:14px; }
+  .compare-box.positive h4 { color:var(--accent3); }
+  .compare-box.negative h4 { color:var(--accent); }
+  .compare-box ul { margin:0; padding-left:14px; font-size:13px; }
+  .compare-box p { font-size:13px; }
 
-  /* ─── PAGE NUMBER ─── */
+  /* ═══════════ FLASHCARDS ═══════════ */
+  .flashcards {
+    display:grid; grid-template-columns:1fr;
+    gap:10px; margin:14px 0;
+  }
+  .flashcard {
+    background:#fff; border:1px solid var(--border);
+    border-radius:10px; padding:16px;
+    cursor:pointer; transition:all .2s;
+    position:relative; min-height:80px;
+    -webkit-user-select:none; user-select:none;
+  }
+  .flashcard:active { transform:scale(0.98); box-shadow:0 2px 8px var(--shadow); }
+  .flashcard .fc-question { font-weight:700; font-size:14px; color:var(--accent2); }
+  .flashcard .fc-answer {
+    display:none; margin-top:10px; padding-top:10px;
+    border-top:1px dashed var(--border);
+    font-size:13px; color:var(--ink-light); line-height:1.6;
+  }
+  .flashcard.flipped .fc-question { color:var(--ink-lighter); font-size:12px; }
+  .flashcard.flipped .fc-answer { display:block; }
+  .flashcard .fc-hint {
+    position:absolute; bottom:8px; right:12px;
+    font-size:11px; color:var(--ink-lighter);
+  }
+
+  /* ═══════════ TAGS ═══════════ */
+  .tag {
+    display:inline-block; padding:2px 8px;
+    border-radius:10px; font-size:11px;
+    font-weight:600; text-transform:uppercase; letter-spacing:0.5px;
+  }
+  .tag-red { background:#fde2e2; color:var(--accent); }
+  .tag-blue { background:#dce8f5; color:var(--accent2); }
+  .tag-green { background:#d4f5e0; color:var(--accent3); }
+  .tag-purple { background:#e8d5f5; color:var(--accent4); }
+
+  /* ═══════════ PAGE NUMBER ═══════════ */
   .page-num {
-    text-align: center;
-    padding: 16px;
-    color: var(--ink-lighter);
-    font-size: 13px;
-    font-family: 'Merriweather', serif;
-    font-style: italic;
+    text-align:center; padding:14px;
+    color:var(--ink-lighter); font-size:13px;
+    font-family:'Merriweather',serif; font-style:italic;
   }
 
-  /* ─── BOOKMARK RIBBON ─── */
+  /* ═══════════ BOOKMARK ═══════════ */
   .bookmark {
-    position: absolute;
-    top: -4px; right: 24px;
-    width: 32px; height: 48px;
-    background: var(--accent);
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
-    z-index: 10;
-    cursor: pointer;
-    transition: all .2s;
+    position:absolute; top:-4px; right:16px;
+    width:28px; height:40px;
+    background:var(--accent);
+    clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);
+    z-index:10; cursor:pointer;
   }
-  .bookmark:hover { height: 54px; }
-  .bookmark.saved { background: #f1c40f; }
+  .bookmark.saved { background:#f1c40f; }
 
-  /* ─── SEARCH RESULTS ─── */
-  .search-overlay {
-    display: none;
-    position: fixed; top: 56px; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.5);
-    z-index: 950;
-  }
-  .search-overlay.active { display: block; }
-  .search-results {
-    position: absolute;
-    top: 0; right: 0;
-    width: 480px; max-width: 100%;
-    height: 100%;
-    background: var(--paper);
-    box-shadow: -4px 0 24px rgba(0,0,0,0.2);
-    overflow-y: auto;
-    padding: 24px;
-  }
-  .search-results h3 {
-    font-family: 'Merriweather', serif;
-    margin-bottom: 16px;
-    font-size: 18px;
-  }
-  .sr-item {
-    padding: 12px;
-    border-bottom: 1px solid var(--border);
-    cursor: pointer;
-    transition: all .2s;
-  }
-  .sr-item:hover { background: var(--highlight); }
-  .sr-item .sr-chapter {
-    font-size: 11px;
-    color: var(--accent);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-weight: 600;
-  }
-  .sr-item .sr-text { font-size: 14px; margin-top: 4px; }
-  mark { background: var(--highlight); padding: 0 2px; }
-
-  /* ─── RESPONSIVE ─── */
-  @media (max-width: 1024px) {
-    .sidebar { transform: translateX(-100%); }
-    .sidebar.open { transform: translateX(0); }
-    .main { margin-left: 0; }
-    .chapter-body { padding: 24px 24px 32px 56px; }
-    .chapter-header { padding: 32px 24px 32px 56px; }
-    .comparison { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 640px) {
-    .chapter-body { padding: 20px 16px 28px 44px; }
-    .chapter-header { padding: 24px 16px 24px 44px; }
-    .chapter-page::before { left: 32px; }
-    .chapter-page::after { left: 33px; }
-    .chapter-header h1 { font-size: 22px; }
-    .chapter-header .ch-icon { display: none; }
-    .search-box { width: 140px; }
-    .search-box:focus { width: 180px; }
-    .flashcards { grid-template-columns: 1fr; }
-    .search-results { width: 100%; }
+  /* ═══════════ GRID LAYOUTS ═══════════ */
+  .grid-2 { display:grid; grid-template-columns:1fr; gap:10px; margin:14px 0; }
+  .grid-3 { display:grid; grid-template-columns:1fr; gap:10px; margin:14px 0; }
+  .grid-card {
+    padding:14px; border-radius:8px; text-align:center;
   }
 
-  /* ─── SCROLL ANIMATIONS ─── */
-  .chapter-page {
-    opacity: 0;
-    transform: translateY(20px);
-    transition: opacity .5s, transform .5s;
-  }
-  .chapter-page.visible {
-    opacity: 1;
-    transform: translateY(0);
+  /* ═══════════ MASLOW PYRAMID ═══════════ */
+  .pyramid { text-align:center; margin:14px 0; }
+  .pyramid-level {
+    display:block; margin:0 auto;
+    color:#fff; padding:8px 12px;
+    font-weight:600; font-size:12px;
   }
 
-  /* ─── PRINT ─── */
-  @media print {
-    .topbar, .sidebar, .btn-icon, .bookmark { display: none !important; }
-    .main { margin: 0 !important; padding: 0 !important; }
-    .chapter-page { break-inside: avoid; box-shadow: none; margin-bottom: 16px; }
-    .chapter-page::before, .chapter-page::after { display: none; }
-  }
-
-  /* Quiz Modal */
+  /* ═══════════ QUIZ MODAL ═══════════ */
   .modal-overlay {
-    display: none;
-    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.6);
-    z-index: 2000;
-    align-items: center; justify-content: center;
+    display:none; position:fixed; top:0; left:0; right:0; bottom:0;
+    background:rgba(0,0,0,0.6); z-index:2000;
+    align-items:flex-end; justify-content:center;
   }
-  .modal-overlay.active { display: flex; }
+  .modal-overlay.active { display:flex; }
   .modal {
-    background: var(--paper);
-    border-radius: 12px;
-    padding: 32px;
-    max-width: 560px;
-    width: 90%;
-    max-height: 80vh;
-    overflow-y: auto;
-    box-shadow: 0 16px 48px rgba(0,0,0,0.3);
+    background:var(--paper);
+    border-radius:16px 16px 0 0;
+    padding:24px 16px;
+    padding-bottom: calc(24px + var(--safe-bottom));
+    width:100%; max-width:560px;
+    max-height:85vh;
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+    box-shadow:0 -8px 32px rgba(0,0,0,0.3);
+    animation: slideUp .3s ease;
+  }
+  @keyframes slideUp {
+    from { transform:translateY(100%); }
+    to { transform:translateY(0); }
   }
   .modal h2 {
-    font-family: 'Merriweather', serif;
-    font-size: 22px;
-    margin-bottom: 20px;
-    color: var(--accent);
+    font-family:'Merriweather',serif;
+    font-size:20px; margin-bottom:16px; color:var(--accent);
+  }
+  .modal-handle {
+    width:36px; height:4px; background:var(--border);
+    border-radius:2px; margin:0 auto 16px;
   }
   .quiz-q {
-    margin-bottom: 20px;
-    padding: 16px;
-    background: #fff;
-    border-radius: 8px;
-    border: 1px solid var(--border);
+    margin-bottom:16px; padding:14px;
+    background:#fff; border-radius:10px;
+    border:1px solid var(--border);
   }
-  .quiz-q p { font-weight: 600; margin-bottom: 10px; }
+  .quiz-q p { font-weight:600; margin-bottom:10px; font-size:14px; }
   .quiz-option {
-    display: block;
-    padding: 8px 12px;
-    margin: 4px 0;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all .2s;
-    font-size: 14px;
-    border: 1px solid transparent;
+    display:block; padding:12px 14px;
+    margin:6px 0; border-radius:8px;
+    cursor:pointer; font-size:14px;
+    border:1px solid var(--border);
+    transition:all .15s;
+    min-height:44px;
+    display:flex; align-items:center;
+    -webkit-appearance:none;
+    background:#fff;
   }
-  .quiz-option:hover { background: var(--highlight); }
-  .quiz-option.selected { background: var(--highlight4); border-color: var(--accent2); }
-  .quiz-option.correct { background: var(--highlight2); border-color: var(--accent3); }
-  .quiz-option.incorrect { background: var(--highlight3); border-color: var(--accent); }
+  .quiz-option:active { background:var(--highlight); }
+  .quiz-option.selected { background:var(--highlight4); border-color:var(--accent2); }
+  .quiz-option.correct { background:var(--highlight2); border-color:var(--accent3); }
+  .quiz-option.incorrect { background:var(--highlight3); border-color:var(--accent); }
 
   .btn-primary {
-    background: var(--accent);
-    color: #fff;
-    border: none;
-    padding: 10px 24px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 15px;
-    font-weight: 600;
-    transition: all .2s;
-    font-family: 'Source Sans 3', sans-serif;
+    background:var(--accent); color:#fff;
+    border:none; padding:14px 24px;
+    border-radius:10px; cursor:pointer;
+    font-size:16px; font-weight:600;
+    font-family:'Source Sans 3',sans-serif;
+    width:100%;
+    min-height:48px;
+    -webkit-appearance:none;
   }
-  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-primary:active { opacity:0.85; }
   .btn-secondary {
-    background: transparent;
-    color: var(--ink-light);
-    border: 1px solid var(--border);
-    padding: 10px 24px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 15px;
-    font-weight: 600;
-    transition: all .2s;
-    font-family: 'Source Sans 3', sans-serif;
+    background:transparent; color:var(--ink-light);
+    border:1px solid var(--border);
+    padding:14px 24px; border-radius:10px;
+    cursor:pointer; font-size:16px; font-weight:600;
+    font-family:'Source Sans 3',sans-serif;
+    width:100%;
+    min-height:48px;
+    -webkit-appearance:none;
   }
-  .btn-secondary:hover { background: var(--paper-dark); }
+  .btn-secondary:active { background:var(--paper-dark); }
 
-  /* Dark mode */
-  body.dark {
-    --paper: #1e1e2e;
-    --paper-dark: #181825;
-    --ink: #cdd6f4;
-    --ink-light: #a6adc8;
-    --ink-lighter: #6c7086;
-    --border: #45475a;
-    --shadow: rgba(0,0,0,0.3);
-    --highlight: #45400a33;
-    --highlight2: #0a452033;
-    --highlight3: #450a0a33;
-    --highlight4: #0a1a4533;
-    --red-line: #45475a33;
-    --blue-line: #45475a22;
-    background: #11111b;
+  /* ═══════════ CHAPTER NAV (mobile) ═══════════ */
+  .chapter-nav {
+    display:flex; justify-content:space-between;
+    padding:16px 0 0; margin-top:8px;
+    border-top:1px solid var(--border);
+    gap:8px;
   }
-  body.dark .topbar { background: linear-gradient(135deg, #181825, #1e1e2e); }
-  body.dark .sidebar { background: #181825; }
-  body.dark .progress-section { background: #11111b; }
-  body.dark .chapter-header { background: linear-gradient(135deg, #181825, #313244); }
-  body.dark .study-table th { background: #313244; }
-  body.dark .collapsible { background: #313244; }
-  body.dark .collapsible-toggle { background: #45475a; color: var(--ink); }
-  body.dark .collapsible-toggle:hover { background: #585b70; }
-  body.dark .flashcard { background: #313244; border-color: #45475a; }
-  body.dark .formula { background: #313244; border-color: #45475a; }
-  body.dark .quiz-q { background: #313244; border-color: #45475a; }
-  body.dark .modal { background: #1e1e2e; }
+  .chapter-nav-btn {
+    flex:1; padding:12px; border-radius:8px;
+    background:var(--paper-dark); border:1px solid var(--border);
+    cursor:pointer; font-size:13px; font-weight:600;
+    color:var(--ink-light); text-align:center;
+    font-family:'Source Sans 3',sans-serif;
+    min-height:44px;
+    display:flex; align-items:center; justify-content:center;
+    -webkit-appearance:none;
+  }
+  .chapter-nav-btn:active { background:#e0d8cc; }
+
+  /* ═══════════ BACK TO TOP ═══════════ */
+  .back-to-top {
+    position:fixed; right:16px;
+    bottom:calc(var(--bottomnav-h) + var(--safe-bottom) + 16px);
+    width:44px; height:44px;
+    background:var(--accent); color:#fff;
+    border:none; border-radius:50%;
+    font-size:20px; cursor:pointer;
+    box-shadow:0 4px 12px rgba(0,0,0,0.2);
+    z-index:900;
+    opacity:0; transform:scale(0);
+    transition:all .3s;
+    display:flex; align-items:center; justify-content:center;
+    -webkit-appearance:none;
+  }
+  .back-to-top.visible { opacity:1; transform:scale(1); }
+  .back-to-top:active { transform:scale(0.9); }
+
+  /* ═══════════ DARK MODE ═══════════ */
+  body.dark {
+    --paper:#1e1e2e; --paper-dark:#181825;
+    --ink:#cdd6f4; --ink-light:#a6adc8; --ink-lighter:#6c7086;
+    --border:#45475a; --shadow:rgba(0,0,0,0.3);
+    --highlight:#45400a33; --highlight2:#0a452033;
+    --highlight3:#450a0a33; --highlight4:#0a1a4533;
+    --red-line:#45475a33; --blue-line:#45475a22;
+    background:#11111b;
+  }
+  body.dark .topbar { background:linear-gradient(135deg,#181825,#1e1e2e); }
+  body.dark .sidebar { background:#181825; }
+  body.dark .bottom-nav { background:#181825; }
+  body.dark .progress-section { background:#11111b; }
+  body.dark .chapter-header { background:linear-gradient(135deg,#181825,#313244) !important; }
+  body.dark .study-table th { background:#313244; }
+  body.dark .collapsible { background:#313244; }
+  body.dark .collapsible-toggle { background:#45475a; color:var(--ink); }
+  body.dark .flashcard { background:#313244; border-color:#45475a; }
+  body.dark .formula { background:#313244; border-color:#45475a; }
+  body.dark .quiz-q { background:#313244; border-color:#45475a; }
+  body.dark .quiz-option { background:#1e1e2e; border-color:#45475a; }
+  body.dark .modal { background:#1e1e2e; }
+  body.dark .search-panel { background:#1e1e2e; }
+  body.dark .search-panel-header { background:linear-gradient(135deg,#181825,#1e1e2e); }
+  body.dark .grid-card { border-color:#45475a !important; }
+  body.dark .compare-box { border-color:#45475a !important; }
+  body.dark .compare-box.positive { background:#0a452015; }
+  body.dark .compare-box.negative { background:#450a0a15; }
+  body.dark .chapter-nav-btn { background:#313244; border-color:#45475a; }
+  body.dark .back-to-top { background:var(--accent2); }
+
+  /* ═══════════ DESKTOP OVERRIDES ═══════════ */
+  @media (min-width:769px) {
+    .bottom-nav { display:none !important; }
+    .main { padding-bottom:32px; }
+
+    .sidebar {
+      top: var(--topbar-h); transform:translateX(0);
+      transition: transform .35s;
+    }
+    .sidebar.desktop-collapsed { transform:translateX(-100%); }
+    .sidebar-overlay { display:none !important; }
+    .sidebar-close { display:none; }
+
+    .main { margin-left:var(--sidebar-w); transition:margin-left .35s; }
+    .main.expanded { margin-left:0; }
+
+    .chapter-page::before { left:48px; }
+    .chapter-header { padding:40px 40px 40px 72px; }
+    .chapter-header h1 { font-size:28px; }
+    .chapter-body { padding:32px 40px 40px 72px; }
+    .chapter-body h2 { font-size:22px; }
+    .chapter-body h3 { font-size:17px; }
+    .chapter-body p, .chapter-body ul, .chapter-body ol { font-size:16px; }
+    .comparison { grid-template-columns:1fr 1fr; }
+    .grid-2 { grid-template-columns:1fr 1fr; }
+    .grid-3 { grid-template-columns:1fr 1fr 1fr; }
+    .flashcards { grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); }
+    .chapter-nav { display:none; }
+    .back-to-top { bottom:24px; right:24px; }
+
+    .modal-overlay { align-items:center; }
+    .modal {
+      border-radius:16px; max-width:560px;
+      padding:32px; max-height:80vh;
+      padding-bottom:32px;
+    }
+    .modal-handle { display:none; }
+    .btn-primary, .btn-secondary { width:auto; }
+  }
+
+  @media (max-width:768px) {
+    .bottom-nav { display:block; }
+    .topbar-title { font-size:14px; }
+    .ch-icon { display:none; }
+
+    .back-to-top {
+      bottom:calc(var(--bottomnav-h) + var(--safe-bottom) + 12px);
+    }
+  }
+
+  @media (min-width:480px) and (max-width:768px) {
+    .flashcards { grid-template-columns:1fr 1fr; }
+    .grid-3 { grid-template-columns:1fr 1fr 1fr; }
+    .grid-2 { grid-template-columns:1fr 1fr; }
+    .comparison { grid-template-columns:1fr 1fr; }
+  }
+
+  /* ═══════════ PRINT ═══════════ */
+  @media print {
+    .topbar,.sidebar,.bottom-nav,.btn-icon,.bookmark,.back-to-top,.chapter-nav { display:none !important; }
+    .main { margin:0!important; padding:0!important; }
+    .chapter-page { break-inside:avoid; box-shadow:none; margin-bottom:16px; opacity:1!important; transform:none!important; }
+    .chapter-page::before { display:none; }
+  }
 </style>
 </head>
 <body>
 
 <!-- ═══════════ TOP BAR ═══════════ -->
 <header class="topbar">
-  <div class="topbar-title">
-    <button class="btn-icon" id="menuToggle" title="Toggle sidebar">☰</button>
-    <span class="emoji">📚</span>
-    <span>I/O Psychology — Exam Study Guide</span>
+  <div class="topbar-left">
+    <button class="btn-icon" id="menuToggle" aria-label="Menu">☰</button>
+    <span class="topbar-title">📚 I/O Psychology — Study Guide</span>
   </div>
-  <div class="topbar-actions">
-    <input type="text" class="search-box" id="searchInput" placeholder="Search notes..." />
-    <button class="btn-icon" id="quizBtn" title="Quick Quiz">✍️</button>
-    <button class="btn-icon" id="darkToggle" title="Toggle dark mode">🌙</button>
-    <button class="btn-icon" onclick="window.print()" title="Print">🖨️</button>
+  <div class="topbar-right">
+    <button class="btn-icon" id="searchToggle" aria-label="Search">🔍</button>
+    <button class="btn-icon" id="darkToggle" aria-label="Dark mode">🌙</button>
   </div>
 </header>
+
+<!-- ═══════════ BOTTOM NAV ═══════════ -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="bnav-item active" onclick="scrollToTop()" id="bnav-home">
+      <span class="bnav-icon">📖</span>
+      <span>Home</span>
+    </button>
+    <button class="bnav-item" onclick="openSearch()" id="bnav-search">
+      <span class="bnav-icon">🔍</span>
+      <span>Search</span>
+    </button>
+    <button class="bnav-item" onclick="openQuiz()" id="bnav-quiz">
+      <span class="bnav-icon">✍️</span>
+      <span>Quiz</span>
+    </button>
+    <button class="bnav-item" onclick="openSidebar()" id="bnav-toc">
+      <span class="bnav-icon">📑</span>
+      <span>Contents</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ═══════════ SIDEBAR OVERLAY ═══════════ -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <!-- ═══════════ SIDEBAR ═══════════ -->
 <nav class="sidebar" id="sidebar">
   <div class="sidebar-header">
     <h3>📖 Table of Contents</h3>
+    <button class="sidebar-close" id="sidebarClose" aria-label="Close">✕</button>
   </div>
   <div class="toc-list" id="tocList">
-    <!-- Chapter 1 -->
     <div class="toc-chapter" data-chapter="ch1">
       <div class="toc-chapter-title active" onclick="toggleToc(this)">
-        <span class="toc-chapter-num">1</span>
-        <span>The Hawthorne Studies</span>
+        <span class="toc-chapter-num">1</span><span>The Hawthorne Studies</span>
       </div>
       <div class="toc-sub-list open">
         <a class="toc-sub-item" href="#ch1">Overview</a>
@@ -925,106 +885,85 @@
         <a class="toc-sub-item" href="#ch1-criticisms">Criticisms</a>
       </div>
     </div>
-    <!-- Chapter 2 -->
     <div class="toc-chapter" data-chapter="ch2">
       <div class="toc-chapter-title" onclick="toggleToc(this)">
-        <span class="toc-chapter-num">2</span>
-        <span>Work Groups & Teams</span>
+        <span class="toc-chapter-num">2</span><span>Work Groups & Teams</span>
       </div>
       <div class="toc-sub-list">
         <a class="toc-sub-item" href="#ch2">Definitions</a>
         <a class="toc-sub-item" href="#ch2-concepts">Key Concepts</a>
         <a class="toc-sub-item" href="#ch2-performance">Group Performance</a>
-        <a class="toc-sub-item" href="#ch2-diversity">Diversity</a>
         <a class="toc-sub-item" href="#ch2-interventions">Interventions</a>
       </div>
     </div>
-    <!-- Chapter 3 -->
     <div class="toc-chapter" data-chapter="ch3">
       <div class="toc-chapter-title" onclick="toggleToc(this)">
-        <span class="toc-chapter-num">3</span>
-        <span>Organizational Culture</span>
+        <span class="toc-chapter-num">3</span><span>Organizational Culture</span>
       </div>
       <div class="toc-sub-list">
-        <a class="toc-sub-item" href="#ch3">Definition & Elements</a>
+        <a class="toc-sub-item" href="#ch3">Definition</a>
         <a class="toc-sub-item" href="#ch3-types">Culture Types</a>
-        <a class="toc-sub-item" href="#ch3-importance">Importance</a>
         <a class="toc-sub-item" href="#ch3-changing">Changing Culture</a>
       </div>
     </div>
-    <!-- Chapter 4 -->
     <div class="toc-chapter" data-chapter="ch4">
       <div class="toc-chapter-title" onclick="toggleToc(this)">
-        <span class="toc-chapter-num">4</span>
-        <span>Employee Motivation</span>
+        <span class="toc-chapter-num">4</span><span>Employee Motivation</span>
       </div>
       <div class="toc-sub-list">
         <a class="toc-sub-item" href="#ch4">Definition</a>
         <a class="toc-sub-item" href="#ch4-needs">Need Theories</a>
-        <a class="toc-sub-item" href="#ch4-reinforcement">Reinforcement Theory</a>
         <a class="toc-sub-item" href="#ch4-expectancy">Expectancy Theory</a>
         <a class="toc-sub-item" href="#ch4-efficacy">Self-Efficacy</a>
         <a class="toc-sub-item" href="#ch4-justice">Justice Theories</a>
-        <a class="toc-sub-item" href="#ch4-goals">Goal-Setting Theory</a>
-        <a class="toc-sub-item" href="#ch4-action">Control & Action Theory</a>
+        <a class="toc-sub-item" href="#ch4-goals">Goal-Setting</a>
+        <a class="toc-sub-item" href="#ch4-action">Control & Action</a>
       </div>
     </div>
-    <!-- Chapter 5 -->
     <div class="toc-chapter" data-chapter="ch5">
       <div class="toc-chapter-title" onclick="toggleToc(this)">
-        <span class="toc-chapter-num">5</span>
-        <span>Job Satisfaction & Attitudes</span>
+        <span class="toc-chapter-num">5</span><span>Job Satisfaction</span>
       </div>
       <div class="toc-sub-list">
         <a class="toc-sub-item" href="#ch5">Approaches & Scales</a>
         <a class="toc-sub-item" href="#ch5-antecedents">Antecedents</a>
-        <a class="toc-sub-item" href="#ch5-effects">Effects</a>
-        <a class="toc-sub-item" href="#ch5-commitment">Organizational Commitment</a>
-        <a class="toc-sub-item" href="#ch5-emotions">Emotions at Work</a>
+        <a class="toc-sub-item" href="#ch5-commitment">Commitment</a>
+        <a class="toc-sub-item" href="#ch5-emotions">Emotions</a>
       </div>
     </div>
-    <!-- Chapter 6 -->
     <div class="toc-chapter" data-chapter="ch6">
       <div class="toc-chapter-title" onclick="toggleToc(this)">
-        <span class="toc-chapter-num">6</span>
-        <span>Productive & Counterproductive Behavior</span>
+        <span class="toc-chapter-num">6</span><span>Productive & CWB</span>
       </div>
       <div class="toc-sub-list">
         <a class="toc-sub-item" href="#ch6">Performance Classes</a>
         <a class="toc-sub-item" href="#ch6-task">Task Performance</a>
         <a class="toc-sub-item" href="#ch6-ocb">OCB</a>
-        <a class="toc-sub-item" href="#ch6-cwb">CWB & Withdrawal</a>
+        <a class="toc-sub-item" href="#ch6-cwb">CWB</a>
       </div>
     </div>
-    <!-- Chapter 7 -->
     <div class="toc-chapter" data-chapter="ch7">
       <div class="toc-chapter-title" onclick="toggleToc(this)">
-        <span class="toc-chapter-num">7</span>
-        <span>Occupational Stress & Health</span>
+        <span class="toc-chapter-num">7</span><span>Stress & Health</span>
       </div>
       <div class="toc-sub-list">
         <a class="toc-sub-item" href="#ch7">Key Concepts</a>
-        <a class="toc-sub-item" href="#ch7-stressors">Job Stressors</a>
-        <a class="toc-sub-item" href="#ch7-conflict">Work-Family Conflict</a>
+        <a class="toc-sub-item" href="#ch7-stressors">Stressors</a>
         <a class="toc-sub-item" href="#ch7-burnout">Burnout</a>
       </div>
     </div>
-    <!-- Chapter 8 -->
     <div class="toc-chapter" data-chapter="ch8">
       <div class="toc-chapter-title" onclick="toggleToc(this)">
-        <span class="toc-chapter-num">8</span>
-        <span>Industrial Boredom</span>
+        <span class="toc-chapter-num">8</span><span>Industrial Boredom</span>
       </div>
       <div class="toc-sub-list">
-        <a class="toc-sub-item" href="#ch8">Definition & Causes</a>
+        <a class="toc-sub-item" href="#ch8">Definition</a>
         <a class="toc-sub-item" href="#ch8-effects">Effects & Remedies</a>
       </div>
     </div>
-    <!-- Quick Reference -->
     <div class="toc-chapter" data-chapter="chRef">
       <div class="toc-chapter-title" onclick="toggleToc(this)">
-        <span class="toc-chapter-num">✦</span>
-        <span>Quick Reference</span>
+        <span class="toc-chapter-num">✦</span><span>Quick Reference</span>
       </div>
       <div class="toc-sub-list">
         <a class="toc-sub-item" href="#ref-table">Key Theorists</a>
@@ -1032,47 +971,51 @@
       </div>
     </div>
   </div>
-
   <div class="progress-section">
     <div class="progress-label">
-      <span>Reading Progress</span>
-      <span id="progressPct">0%</span>
+      <span>Progress</span><span id="progressPct">0%</span>
     </div>
-    <div class="progress-bar">
-      <div class="progress-fill" id="progressFill"></div>
-    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
   </div>
 </nav>
 
-<!-- ═══════════ SEARCH OVERLAY ═══════════ -->
-<div class="search-overlay" id="searchOverlay">
-  <div class="search-results" id="searchResults">
-    <h3>🔍 Search Results</h3>
-    <div id="searchResultsList"></div>
+<!-- ═══════════ SEARCH PANEL ═══════════ -->
+<div class="search-panel" id="searchPanel">
+  <div class="search-panel-header">
+    <input type="text" class="search-panel-input" id="searchInput" placeholder="Search your notes..." autocomplete="off" />
+    <button class="search-cancel" onclick="closeSearch()">Cancel</button>
+  </div>
+  <div class="search-panel-results" id="searchResults">
+    <div class="search-empty">
+      <div class="search-empty-icon">🔍</div>
+      <p>Start typing to search<br>across all chapters</p>
+    </div>
   </div>
 </div>
 
 <!-- ═══════════ QUIZ MODAL ═══════════ -->
 <div class="modal-overlay" id="quizModal">
   <div class="modal">
+    <div class="modal-handle"></div>
     <h2>✍️ Quick Self-Test</h2>
     <div id="quizContent"></div>
-    <div style="display:flex; gap:10px; margin-top:20px; justify-content:flex-end;">
-      <button class="btn-secondary" onclick="closeQuiz()">Close</button>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px;">
       <button class="btn-primary" id="checkQuizBtn" onclick="checkQuiz()">Check Answers</button>
+      <button class="btn-secondary" onclick="closeQuiz()">Close</button>
     </div>
   </div>
 </div>
+
+<!-- ═══════════ BACK TO TOP ═══════════ -->
+<button class="back-to-top" id="backToTop" onclick="scrollToTop()" aria-label="Back to top">↑</button>
 
 <!-- ═══════════ MAIN CONTENT ═══════════ -->
 <main class="main" id="mainContent">
   <div class="book">
 
-    <!-- ═══════════════════════════════════════════ -->
-    <!-- CHAPTER 1: HAWTHORNE STUDIES -->
-    <!-- ═══════════════════════════════════════════ -->
+    <!-- ══════════ CH1: HAWTHORNE ══════════ -->
     <section class="chapter-page" id="ch1">
-      <div class="bookmark" onclick="this.classList.toggle('saved')" title="Bookmark"></div>
+      <div class="bookmark" onclick="this.classList.toggle('saved')"></div>
       <div class="chapter-header">
         <div class="ch-num">Chapter One</div>
         <h1>The Hawthorne Studies</h1>
@@ -1080,106 +1023,83 @@
         <div class="ch-icon">🏭</div>
       </div>
       <div class="chapter-body lined-bg">
-
         <h2>Overview</h2>
         <p>Conducted by <span class="person">Professor Elton Mayo</span> (Australian psychologist, 1880–1949) at the <strong>Hawthorne plant of General Electric Company, Chicago</strong>, starting in <span class="year">1927</span>.</p>
-
         <div class="key-box">
           <div class="key-title">🎯 Purpose</div>
-          To find the relationship between <strong>productivity and working conditions</strong>, after the company faced worker dissatisfaction despite providing material benefits (pensions, sickness benefits, recreation).
+          To find the relationship between <strong>productivity and working conditions</strong>, after the company faced worker dissatisfaction despite providing material benefits.
         </div>
 
         <h2 id="ch1-phases">The Four Phases</h2>
-
         <div class="timeline">
-          <!-- Phase I -->
           <div class="timeline-item">
-            <h4>Phase I (1924–27) — Illumination Experiment</h4>
+            <h4>Phase I (1924–27) — Illumination</h4>
             <ul>
-              <li>Tested whether varying <strong>illumination levels</strong> affect worker efficiency</li>
-              <li>Two groups: <span class="hl">test group</span> (lighting changed) and <span class="hl">control group</span> (constant conditions)</li>
-              <li>Result: Both groups increased productivity regardless of lighting changes — <em>even when light was decreased</em></li>
+              <li>Tested whether <strong>illumination levels</strong> affect efficiency</li>
+              <li>Two groups: <span class="hl">test</span> (lighting changed) and <span class="hl">control</span> (constant)</li>
+              <li>Both groups increased productivity — <em>even when light decreased</em></li>
             </ul>
             <div class="note-box">
-              <div class="note-title">💡 Key Takeaway</div>
-              Light did not significantly impact motivation. General Electric withdrew funding because the results didn't support their hypothesis.
+              <div class="note-title">💡 Takeaway</div>
+              Light did not significantly impact motivation. GE withdrew funding.
             </div>
           </div>
 
-          <!-- Phase II -->
           <div class="timeline-item">
-            <h4>Phase II (1927–28) — Relay Assembly Test Room</h4>
-            <p>Tested whether improved incentives, shorter work weeks, and rest/lunch periods would increase production.</p>
-            <ul>
-              <li><strong>6 workers</strong> (2 experienced + 4 chosen girls) assembled telephone relays</li>
-              <li><strong>14 periods</strong> of changes over 1927–1932</li>
-            </ul>
-
+            <h4>Phase II (1927–28) — Relay Assembly</h4>
+            <p><strong>6 workers</strong> assembled telephone relays across <strong>14 periods</strong> of changes.</p>
             <div class="collapsible">
               <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
-                📋 Key Changes & Outcomes <span class="arrow">▼</span>
+                📋 Changes & Outcomes <span class="arrow">▼</span>
               </button>
               <div class="collapsible-content">
                 <div class="collapsible-inner">
-                  <table class="study-table">
-                    <tr><th>Change</th><th>Result</th></tr>
-                    <tr><td>Incentive based on small group</td><td><span class="hl-green">Productivity ↑</span></td></tr>
-                    <tr><td>Rest periods 5 → 10 min</td><td><span class="hl-green">Productivity ↑</span></td></tr>
-                    <tr><td>Rest periods back to 5 min (more frequent)</td><td><span class="hl-pink">Slightly ↓</span> (disrupted flow)</td></tr>
-                    <tr><td>10 min rest + snacks morning/evening</td><td><span class="hl-green">Productivity ↑</span></td></tr>
-                    <tr><td>Sunday holiday, flexible hours</td><td><span class="hl-green">Productivity ↑</span></td></tr>
-                    <tr><td><strong>Returned to original conditions</strong></td><td><span class="hl"><strong>Still increased!</strong></span></td></tr>
-                  </table>
+                  <div class="table-wrap">
+                    <table class="study-table">
+                      <tr><th>Change</th><th>Result</th></tr>
+                      <tr><td>Incentive based on small group</td><td><span class="hl-green">↑</span></td></tr>
+                      <tr><td>Rest periods 5→10 min</td><td><span class="hl-green">↑</span></td></tr>
+                      <tr><td>5 min rest, more frequent</td><td><span class="hl-pink">Slightly ↓</span></td></tr>
+                      <tr><td>10 min rest + snacks</td><td><span class="hl-green">↑</span></td></tr>
+                      <tr><td>Sunday holiday, flex hours</td><td><span class="hl-green">↑</span></td></tr>
+                      <tr><td><strong>Back to original</strong></td><td><span class="hl"><strong>Still ↑!</strong></span></td></tr>
+                    </table>
+                  </div>
                 </div>
               </div>
             </div>
-
             <div class="success-box">
               <div class="success-title">✅ Key Finding</div>
-              Productivity increased due to <strong>changed attitudes</strong> — sense of belongingness, responsibility, stability, and self-discipline.
+              Productivity increased due to <strong>changed attitudes</strong> — belongingness, responsibility, stability.
             </div>
           </div>
 
-          <!-- Phase III -->
           <div class="timeline-item">
-            <h4>Phase III (1928–30) — Mass Interviewing Programme</h4>
-            <p>Objective: Find employee attitudes toward supervisor, company, wages, promotion, morale.</p>
+            <h4>Phase III (1928–30) — Mass Interview</h4>
             <ul>
-              <li>Used both <strong>direct</strong> and <strong>indirect (non-directive)</strong> questions</li>
-              <li>Satisfaction based on <span class="hl">social status perception</span>, not objective standards</li>
-              <li>Complaints related to <strong>social position</strong> in the group</li>
-              <li>Employee behavior influenced by <strong>group behavior</strong></li>
+              <li>Satisfaction based on <span class="hl">social status perception</span></li>
+              <li>Behavior influenced by <strong>group behavior</strong></li>
             </ul>
           </div>
 
-          <!-- Phase IV -->
           <div class="timeline-item">
-            <h4>Phase IV (1931–32) — Bank Wiring Observation Room</h4>
-            <p>Objective: Study <strong>informal groups</strong> and what influences output.</p>
+            <h4>Phase IV (1931–32) — Bank Wiring</h4>
             <ul>
-              <li><strong>14 workers</strong> (9 wiremen, 3 solder men, 2 inspectors)</li>
-              <li>Payment based on group performance</li>
-              <li>Workers <span class="hl-pink">set their own targets BELOW plant targets</span> because:
-                <ul>
-                  <li>Fear of retrenchment if producing more</li>
-                  <li>Fear company would raise standards</li>
-                  <li>Protected slower workers from being fired</li>
-                </ul>
-              </li>
+              <li><strong>14 workers</strong> — set targets <span class="hl-pink">BELOW plant targets</span></li>
+              <li>Fear of retrenchment, raised standards, protecting slower workers</li>
             </ul>
             <div class="key-box">
               <div class="key-title">🔑 Key Finding</div>
-              <strong>Informal relationships</strong> are crucial in determining human behavior at work.
+              <strong>Informal relationships</strong> are crucial in determining behavior.
             </div>
           </div>
         </div>
 
         <h2 id="ch1-implications">Implications</h2>
         <ul>
-          <li>A factory is a <span class="term">social system</span>; informal groups matter as much as formal ones</li>
-          <li>Workers are <strong>not</strong> merely <span class="hl-pink">"economic men"</span> — non-monetary incentives matter</li>
-          <li>Possible conflict between company goals and informal group goals</li>
-          <li><strong>Informal leaders</strong> can be more influential than formal leaders</li>
+          <li>Factory = <span class="term">social system</span>; informal groups matter</li>
+          <li>Workers are <strong>not</strong> merely <span class="hl-pink">"economic men"</span></li>
+          <li><strong>Informal leaders</strong> can outweigh formal leaders</li>
         </ul>
 
         <h2 id="ch1-criticisms">Criticisms</h2>
@@ -1187,42 +1107,38 @@
           <div class="warn-title">⚠️ Criticisms</div>
           <ul>
             <li>Lacked scientific objectivity</li>
-            <li>Bias/preconception by Harvard researchers</li>
-            <li>Ignored the role of trade unions</li>
+            <li>Bias by Harvard researchers</li>
+            <li>Ignored trade unions</li>
           </ul>
         </div>
 
+        <div class="chapter-nav">
+          <span></span>
+          <button class="chapter-nav-btn" onclick="scrollToEl('#ch2')">Ch 2 → Groups & Teams</button>
+        </div>
         <div class="page-num">— 1 —</div>
       </div>
     </section>
 
-    <!-- ═══════════════════════════════════════════ -->
-    <!-- CHAPTER 2: WORK GROUPS AND TEAMS -->
-    <!-- ═══════════════════════════════════════════ -->
+    <!-- ══════════ CH2: GROUPS & TEAMS ══════════ -->
     <section class="chapter-page" id="ch2">
-      <div class="bookmark" onclick="this.classList.toggle('saved')" title="Bookmark"></div>
+      <div class="bookmark" onclick="this.classList.toggle('saved')"></div>
       <div class="chapter-header" style="background:linear-gradient(135deg,#1a5276,#2e86c1)">
         <div class="ch-num">Chapter Two</div>
-        <h1>Work Groups & Work Teams</h1>
-        <div class="ch-desc">Understanding group dynamics, social effects, and team effectiveness</div>
+        <h1>Work Groups & Teams</h1>
+        <div class="ch-desc">Group dynamics, social effects, and team effectiveness</div>
         <div class="ch-icon">👥</div>
       </div>
       <div class="chapter-body lined-bg">
-
         <h2>Definitions</h2>
         <div class="comparison">
           <div class="compare-box positive">
             <h4>Work Group</h4>
-            <p style="font-size:14px"><strong>2+ people</strong> who <strong>interact</strong> and share <strong>interrelated task goals</strong></p>
+            <p><strong>2+ people</strong> who interact and share interrelated task goals</p>
           </div>
           <div class="compare-box positive" style="background:#eff5fb;border-color:#b8cce6;">
             <h4 style="color:var(--accent2)">Work Team</h4>
-            <p style="font-size:14px">A type of work group with 3 properties:</p>
-            <ol style="font-size:13px; margin-left:16px;">
-              <li>Actions are <strong>interdependent & coordinated</strong></li>
-              <li>Each member has a <strong>specific role</strong></li>
-              <li><strong>Common</strong> task goals & objectives</li>
-            </ol>
+            <p>A group with: <strong>1)</strong> interdependent actions, <strong>2)</strong> specific roles, <strong>3)</strong> common goals</p>
           </div>
         </div>
         <div class="note-box">
@@ -1230,34 +1146,15 @@
           <strong>All teams are groups, but not all groups are teams.</strong>
         </div>
 
-        <h3>Virtual Teams</h3>
-        <ul>
-          <li>Communicate via e-mail, phone, video, etc.</li>
-          <li>Generally function <span class="hl-pink">less effectively</span> than face-to-face groups</li>
-          <li>Richer media (video + voice) → better than text alone</li>
-        </ul>
-
-        <h2 id="ch2-concepts">Important Group/Team Concepts</h2>
-
-        <!-- Tabs for concepts -->
+        <h2 id="ch2-concepts">Key Concepts</h2>
         <div class="tab-bar">
-          <button class="tab-btn active" onclick="switchTab(event,'tab-roles')">Roles</button>
-          <button class="tab-btn" onclick="switchTab(event,'tab-norms')">Norms</button>
+          <button class="tab-btn active" onclick="switchTab(event,'tab-norms')">Norms</button>
           <button class="tab-btn" onclick="switchTab(event,'tab-cohesion')">Cohesion</button>
           <button class="tab-btn" onclick="switchTab(event,'tab-conflict')">Conflict</button>
-          <button class="tab-btn" onclick="switchTab(event,'tab-other')">More</button>
+          <button class="tab-btn" onclick="switchTab(event,'tab-mental')">Mental Model</button>
         </div>
-
-        <div class="tab-content active" id="tab-roles">
-          <h4>Formal Roles</h4>
-          <p>Specified by the organization — job titles, job descriptions.</p>
-          <h4>Informal Roles</h4>
-          <p>Arise from group interaction (e.g., the person who always sends greeting cards).</p>
-        </div>
-
-        <div class="tab-content" id="tab-norms">
-          <p><span class="term">Norms</span> are <strong>unwritten rules</strong> of behavior within a group.</p>
-          <h4>Enforcement Sequence:</h4>
+        <div class="tab-content active" id="tab-norms">
+          <p><span class="term">Norms</span> = <strong>unwritten rules</strong> of behavior.</p>
           <div class="process-flow">
             <span class="process-step">Inform</span>
             <span class="process-arrow">→</span>
@@ -1268,927 +1165,639 @@
             <span class="process-step" style="background:var(--accent)">Ostracize</span>
           </div>
           <div class="note-box">
-            <div class="note-title">📖 Classic Example</div>
-            <span class="person">Coch & French</span> (<span class="year">1948</span>): In a pajama factory, a worker exceeded the 50-unit norm and was pressured to reduce to 45. After the group was disbanded, her output <strong>doubled</strong>. Norms can have a <strong>bigger impact</strong> than supervisors.
+            <div class="note-title">📖 Example</div>
+            <span class="person">Coch & French</span> (<span class="year">1948</span>): Pajama factory — worker exceeded 50-unit norm, pressured to 45. After group disbanded, output <strong>doubled</strong>.
           </div>
         </div>
-
         <div class="tab-content" id="tab-cohesion">
-          <p><span class="term">Group Cohesiveness</span> = sum of forces attracting members and keeping the group together.</p>
+          <p><span class="term">Cohesiveness</span> = forces attracting members.</p>
           <ul>
             <li>Cohesive groups <strong>strongly enforce norms</strong></li>
-            <li>More likely to result in <span class="hl-green">high performance</span> than low (meta-analysis)</li>
+            <li>More likely to result in <span class="hl-green">high performance</span></li>
           </ul>
         </div>
-
         <div class="tab-content" id="tab-conflict">
           <div class="comparison">
             <div class="compare-box positive">
-              <h4>✅ Cooperative Conflict</h4>
-              <ul>
-                <li>Open sharing</li>
-                <li>Respect for others</li>
-                <li>Focus on solutions</li>
-                <li><strong>Positive</strong> for performance</li>
-              </ul>
+              <h4>✅ Cooperative</h4>
+              <ul><li>Open sharing, respect, focus on solutions</li><li><strong>Positive</strong> for performance</li></ul>
             </div>
             <div class="compare-box negative">
-              <h4>❌ Competitive Conflict</h4>
-              <ul>
-                <li>Promote own views</li>
-                <li>Disregard others</li>
-                <li><strong>Negative</strong> for performance</li>
-              </ul>
+              <h4>❌ Competitive</h4>
+              <ul><li>Promote own views, disregard others</li><li><strong>Negative</strong> for performance</li></ul>
             </div>
           </div>
         </div>
-
-        <div class="tab-content" id="tab-other">
-          <h4>Process Loss</h4>
-          <p>Time/effort on activities <strong>NOT</strong> directly related to production (maintenance, conflict resolution, socializing). Necessary but can reduce efficiency.</p>
-
-          <h4>Team Commitment</h4>
-          <p>Acceptance of team goals + willingness to work hard + desire to remain. Related to team performance, job satisfaction, and team satisfaction.</p>
-
-          <h4>Team Mental Model</h4>
+        <div class="tab-content" id="tab-mental">
+          <p>Shared understanding of task, team, equipment, situation.</p>
           <ul>
-            <li>Shared understanding of task, team, equipment, situation</li>
-            <li>Two types: <span class="tag tag-blue">Taskwork model</span> (nature of job) and <span class="tag tag-green">Teamwork model</span> (how to work together)</li>
-            <li>Better accuracy and similarity → better performance</li>
+            <li><span class="tag tag-blue">Taskwork model</span> = nature of job</li>
+            <li><span class="tag tag-green">Teamwork model</span> = how to work together</li>
           </ul>
         </div>
 
-        <h2 id="ch2-performance">Group & Team Performance</h2>
-
-        <h3>Social Facilitation / Inhibition</h3>
-        <p><span class="person">Zajonc</span> (<span class="year">1965</span>): Presence of others increases <strong>arousal</strong>.</p>
+        <h2 id="ch2-performance">Group Performance</h2>
+        <h3>Social Facilitation (<span class="person">Zajonc</span>, <span class="year">1965</span>)</h3>
         <div class="comparison">
           <div class="compare-box positive">
-            <h4>Social Facilitation</h4>
-            <p style="font-size:14px"><strong>Simple / well-learned tasks</strong> → performance <strong>improved</strong></p>
+            <h4>Simple Tasks → ↑</h4>
+            <p>Social facilitation</p>
           </div>
           <div class="compare-box negative">
-            <h4>Social Inhibition</h4>
-            <p style="font-size:14px"><strong>Complex / new tasks</strong> → performance <strong>decreased</strong></p>
+            <h4>Complex Tasks → ↓</h4>
+            <p>Social inhibition</p>
           </div>
         </div>
 
-        <h3>Social Loafing & the Ringelmann Effect</h3>
+        <h3>Social Loafing</h3>
         <ul>
-          <li><span class="term">Ringelmann effect</span>: As group size ↑, individual effort ↓</li>
-          <li><span class="term">Social loafing</span>: People exert less effort in groups; diminished when <strong>individual output is visible</strong></li>
-          <li>May be limited to <strong>individualistic cultures</strong> (not found in Chinese collectivist culture)</li>
+          <li><span class="term">Ringelmann effect</span>: Group size ↑ → individual effort ↓</li>
+          <li>Diminished when <strong>individual output is visible</strong></li>
+          <li>May be limited to <strong>individualistic cultures</strong></li>
         </ul>
 
-        <h3>Brainstorming</h3>
-        <div class="warning-box">
-          <div class="warn-title">⚠️ Contrary to Popular Belief</div>
-          Interacting groups do <strong>NOT</strong> outperform nominal groups. However, <strong>electronic brainstorming</strong> is equal to or better — people don't have to wait their turn, reducing process loss.
-        </div>
-
-        <h3>Group Decision Making</h3>
-        <h4>Group Polarization</h4>
-        <p>Group decisions are <strong>more extreme</strong> than the mean of individual decisions (shift toward majority position).</p>
-
-        <h4>Groupthink (<span class="person">Janis</span>, <span class="year">1972</span>)</h4>
-        <p>Groups make decisions that <em>individuals know are poor</em>.</p>
+        <h3>Groupthink (<span class="person">Janis</span>, <span class="year">1972</span>)</h3>
+        <p>Groups make decisions <em>individuals know are poor</em>.</p>
         <ul>
-          <li><strong>Factors:</strong> Group cohesiveness, strong leader, isolation, pressure for conformity</li>
-          <li><strong>Examples:</strong> <span class="tag tag-red">Bay of Pigs</span> <span class="tag tag-red">Challenger disaster</span> <span class="tag tag-red">Edsel</span></li>
-          <li><strong>Prevention:</strong> Leaders as impartial moderators; critically evaluate alternatives; seek outside info</li>
+          <li><strong>Factors:</strong> Cohesiveness, strong leader, isolation, conformity pressure</li>
+          <li><strong>Examples:</strong> <span class="tag tag-red">Bay of Pigs</span> <span class="tag tag-red">Challenger</span></li>
         </ul>
-
-        <h3>Team Innovation</h3>
-        <p>Moderate task conflict + cooperative style = <span class="hl-green">optimal for innovation</span>.</p>
-
-        <h3>Team KSAOs</h3>
-        <ol>
-          <li>Knowledge of teamwork</li>
-          <li>Good social skills</li>
-          <li>Collectivistic personality (vs. individualistic)</li>
-        </ol>
-
-        <h2 id="ch2-diversity">Group Diversity</h2>
-        <table class="study-table">
-          <tr><th>Type</th><th>Examples</th><th>Benefit</th></tr>
-          <tr><td><strong>Cognitive diversity</strong></td><td>Knowledge, skills, values</td><td>Helpful for <span class="hl-green">innovation</span></td></tr>
-          <tr><td><strong>Demographic diversity</strong></td><td>Age, gender, race</td><td>Helpful for <span class="hl-blue">marketing perspectives</span></td></tr>
-        </table>
-        <p>Diversity can be <span class="hl-pink">negative when jobs are independent</span> but <span class="hl-green">positive when interdependent</span>.</p>
 
         <h2 id="ch2-interventions">Interventions</h2>
-
         <div class="collapsible">
-          <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
-            🏗️ Autonomous Work Teams <span class="arrow">▼</span>
-          </button>
-          <div class="collapsible-content">
-            <div class="collapsible-inner">
-              <ul>
-                <li>Small teams assemble <strong>entire product</strong> (vs. assembly line)</li>
-                <li>Self-managing; fewer supervisors needed</li>
-                <li>Higher job satisfaction; same or better productivity; more cost-efficient</li>
-              </ul>
-            </div>
-          </div>
+          <button class="collapsible-toggle" onclick="toggleCollapsible(this)">🏗️ Autonomous Work Teams <span class="arrow">▼</span></button>
+          <div class="collapsible-content"><div class="collapsible-inner">
+            <ul>
+              <li>Small teams assemble <strong>entire product</strong></li>
+              <li>Self-managing; higher satisfaction; same or better productivity</li>
+            </ul>
+          </div></div>
+        </div>
+        <div class="collapsible">
+          <button class="collapsible-toggle" onclick="toggleCollapsible(this)">⭕ Quality Circles <span class="arrow">▼</span></button>
+          <div class="collapsible-content"><div class="collapsible-inner">
+            <ul><li>Groups meet periodically to discuss problems</li><li>Can increase productivity, reduce absences</li></ul>
+          </div></div>
         </div>
 
-        <div class="collapsible">
-          <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
-            ⭕ Quality Circles <span class="arrow">▼</span>
-          </button>
-          <div class="collapsible-content">
-            <div class="collapsible-inner">
-              <ul>
-                <li>Groups meeting periodically to discuss problems and propose solutions</li>
-                <li>Can increase productivity and reduce absences</li>
-              </ul>
-            </div>
-          </div>
+        <div class="chapter-nav">
+          <button class="chapter-nav-btn" onclick="scrollToEl('#ch1')">← Ch 1</button>
+          <button class="chapter-nav-btn" onclick="scrollToEl('#ch3')">Ch 3 →</button>
         </div>
-
-        <div class="collapsible">
-          <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
-            🤝 Team Building <span class="arrow">▼</span>
-          </button>
-          <div class="collapsible-content">
-            <div class="collapsible-inner">
-              <ul>
-                <li>Planned activity, facilitated by consultant, involves existing team</li>
-                <li>Task-oriented or interpersonally oriented</li>
-                <li>Results: Better performance, coordination, skills, and attitudes</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
         <div class="page-num">— 2 —</div>
       </div>
     </section>
 
-    <!-- ═══════════════════════════════════════════ -->
-    <!-- CHAPTER 3: ORGANIZATIONAL CULTURE -->
-    <!-- ═══════════════════════════════════════════ -->
+    <!-- ══════════ CH3: ORG CULTURE ══════════ -->
     <section class="chapter-page" id="ch3">
-      <div class="bookmark" onclick="this.classList.toggle('saved')" title="Bookmark"></div>
+      <div class="bookmark" onclick="this.classList.toggle('saved')"></div>
       <div class="chapter-header" style="background:linear-gradient(135deg,#6c3483,#8e44ad)">
         <div class="ch-num">Chapter Three</div>
         <h1>Organizational Culture</h1>
-        <div class="ch-desc">Values, beliefs, and behavior patterns that shape organizational identity</div>
+        <div class="ch-desc">Values, beliefs, and behavior patterns</div>
         <div class="ch-icon">🏢</div>
       </div>
       <div class="chapter-body lined-bg">
+        <h2>Definition</h2>
+        <p>A set of <span class="hl">values, beliefs, and behavior patterns</span> forming the core identity.</p>
+        <blockquote>"The way we do things around here" — <span class="person">Deal & Kennedy</span>, <span class="year">1982</span></blockquote>
 
-        <h2>Definition & Elements</h2>
-        <p>A set of <span class="hl">values, beliefs, and behavior patterns</span> forming the core identity of an organization.</p>
-        <blockquote style="border-left:3px solid var(--accent4);padding-left:16px;margin:16px 0;font-style:italic;color:var(--ink-light);">
-          "The way we do things around here" — <span class="person">Deal & Kennedy</span>, <span class="year">1982</span>
-        </blockquote>
-        <p><strong>Elements:</strong> values, expectations, customs, rituals, stories, shop talk, climate, metaphors/symbols</p>
-
-        <h2 id="ch3-types">Types of Culture</h2>
-
-        <table class="study-table">
-          <tr><th>Type</th><th>Description</th></tr>
-          <tr><td><strong>Strong culture</strong></td><td>Staff respond to organizational values; operates like a well-oiled machine</td></tr>
-          <tr><td><strong>Weak culture</strong></td><td>Little alignment; needs extensive procedures/bureaucracy</td></tr>
-          <tr><td><strong>Leader-centered</strong></td><td>Power concentrated on the leader</td></tr>
-          <tr><td><strong>Participative</strong></td><td>Members involved in decision-making</td></tr>
-          <tr><td><strong>Dominant culture</strong></td><td>Core values shared by majority</td></tr>
-          <tr><td><strong>Subculture</strong></td><td>Values shared by a division/department</td></tr>
-          <tr><td><strong>Mechanistic</strong></td><td>Bureaucratic, top-down authority, prescribed communication</td></tr>
-          <tr><td><strong>Organic</strong></td><td>Focus on task accomplishment, teamwork, free communication</td></tr>
-        </table>
-
-        <h3>Cameron & Quinn's Competing Values Framework</h3>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0;">
-          <div style="background:#e8f4fd;padding:14px;border-radius:8px;border-left:4px solid #3498db;">
-            <strong style="color:#2980b9">🏠 Clan</strong><br>
-            <span style="font-size:13px">Friendly, like extended family</span>
-          </div>
-          <div style="background:#fdf2e8;padding:14px;border-radius:8px;border-left:4px solid #e67e22;">
-            <strong style="color:#e67e22">🚀 Adhocracy</strong><br>
-            <span style="font-size:13px">Dynamic, entrepreneurial, creative, risk-taking</span>
-          </div>
-          <div style="background:#e8edf5;padding:14px;border-radius:8px;border-left:4px solid #7f8c8d;">
-            <strong style="color:#7f8c8d">📊 Hierarchy</strong><br>
-            <span style="font-size:13px">Formalized, structured, procedures govern behavior</span>
-          </div>
-          <div style="background:#fde8e8;padding:14px;border-radius:8px;border-left:4px solid #c0392b;">
-            <strong style="color:#c0392b">🎯 Market</strong><br>
-            <span style="font-size:13px">Results-oriented, competitive, goal-oriented</span>
-          </div>
+        <h2 id="ch3-types">Culture Types</h2>
+        <div class="table-wrap">
+          <table class="study-table">
+            <tr><th>Type</th><th>Description</th></tr>
+            <tr><td><strong>Strong</strong></td><td>Staff respond to values; well-oiled machine</td></tr>
+            <tr><td><strong>Weak</strong></td><td>Little alignment; needs bureaucracy</td></tr>
+            <tr><td><strong>Mechanistic</strong></td><td>Bureaucratic, top-down, prescribed</td></tr>
+            <tr><td><strong>Organic</strong></td><td>Task-focused, teamwork, free communication</td></tr>
+          </table>
         </div>
 
-        <h2 id="ch3-importance">Importance</h2>
-        <ul>
-          <li>Focuses on <strong>human side</strong> of organizational life</li>
-          <li>Creates shared meaning for working toward desired outcomes</li>
-          <li>Requires leaders to acknowledge behavior's impact on culture</li>
-          <li>Creates energy and momentum for success</li>
-        </ul>
+        <h3>Cameron & Quinn's Framework</h3>
+        <div class="grid-2">
+          <div class="grid-card" style="background:#e8f4fd;border-radius:8px;border-left:4px solid #3498db;">
+            <strong style="color:#2980b9">🏠 Clan</strong><br><span style="font-size:12px">Family-like, friendly</span>
+          </div>
+          <div class="grid-card" style="background:#fdf2e8;border-radius:8px;border-left:4px solid #e67e22;">
+            <strong style="color:#e67e22">🚀 Adhocracy</strong><br><span style="font-size:12px">Dynamic, creative, risk-taking</span>
+          </div>
+          <div class="grid-card" style="background:#e8edf5;border-radius:8px;border-left:4px solid #7f8c8d;">
+            <strong style="color:#7f8c8d">📊 Hierarchy</strong><br><span style="font-size:12px">Formalized, structured</span>
+          </div>
+          <div class="grid-card" style="background:#fde8e8;border-radius:8px;border-left:4px solid #c0392b;">
+            <strong style="color:#c0392b">🎯 Market</strong><br><span style="font-size:12px">Results-oriented, competitive</span>
+          </div>
+        </div>
 
         <h2 id="ch3-changing">Changing Culture</h2>
-        <p>Harder in existing organizations — must <strong>unlearn old values first</strong>.</p>
+        <p>Harder in existing orgs — must <strong>unlearn old values first</strong>.</p>
         <div class="key-box">
-          <div class="key-title">🔑 Two Most Important Elements</div>
-          <strong>1. Workers' support</strong> &nbsp;&nbsp; <strong>2. Training</strong>
+          <div class="key-title">🔑 Two Most Important</div>
+          <strong>1. Workers' support</strong> &nbsp; <strong>2. Training</strong>
         </div>
-        <p>Also: Assess structure, create value statements, practice effective communication, redesign rewards, review work systems.</p>
-
-        <h3>Matching People with Culture</h3>
         <ul>
-          <li>Individual values should match organizational culture</li>
-          <li>Start at hiring; use stories, rituals, social events to transmit values</li>
-          <li>Mismatch → <span class="hl-pink">destructive</span>; reduces productivity and weakens bonds</li>
+          <li>Individual values should <strong>match</strong> organizational culture</li>
+          <li>Mismatch → <span class="hl-pink">destructive</span>; reduces productivity</li>
         </ul>
 
+        <div class="chapter-nav">
+          <button class="chapter-nav-btn" onclick="scrollToEl('#ch2')">← Ch 2</button>
+          <button class="chapter-nav-btn" onclick="scrollToEl('#ch4')">Ch 4 →</button>
+        </div>
         <div class="page-num">— 3 —</div>
       </div>
     </section>
 
-    <!-- ═══════════════════════════════════════════ -->
-    <!-- CHAPTER 4: EMPLOYEE MOTIVATION -->
-    <!-- ═══════════════════════════════════════════ -->
+    <!-- ══════════ CH4: MOTIVATION ══════════ -->
     <section class="chapter-page" id="ch4">
-      <div class="bookmark" onclick="this.classList.toggle('saved')" title="Bookmark"></div>
+      <div class="bookmark" onclick="this.classList.toggle('saved')"></div>
       <div class="chapter-header" style="background:linear-gradient(135deg,#b7950b,#d4ac0d)">
         <div class="ch-num">Chapter Four</div>
-        <h1>Theories of Employee Motivation</h1>
+        <h1>Employee Motivation</h1>
         <div class="ch-desc">From needs to goals — what drives people at work</div>
         <div class="ch-icon">🔥</div>
       </div>
       <div class="chapter-body lined-bg">
-
-        <h2>Definition of Motivation</h2>
+        <h2>Definition</h2>
         <p>An <strong>internal state</strong> inducing particular behaviors.</p>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;margin:12px 0;">
-          <div class="tag tag-blue" style="font-size:13px;padding:6px 14px;">🧭 Direction — choice</div>
-          <div class="tag tag-red" style="font-size:13px;padding:6px 14px;">💪 Intensity — effort</div>
-          <div class="tag tag-green" style="font-size:13px;padding:6px 14px;">🔁 Persistence — continuing</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">
+          <span class="tag tag-blue" style="font-size:12px;padding:5px 10px;">🧭 Direction</span>
+          <span class="tag tag-red" style="font-size:12px;padding:5px 10px;">💪 Intensity</span>
+          <span class="tag tag-green" style="font-size:12px;padding:5px 10px;">🔁 Persistence</span>
         </div>
-        <p><span class="tag tag-purple">Distal theories</span> are far from behavior (needs); <span class="tag tag-blue">Proximal theories</span> are close to behavior (goals).</p>
 
         <h2 id="ch4-needs">Need Theories</h2>
-
-        <h3>Maslow's Need Hierarchy (<span class="year">1943</span>)</h3>
-        <div style="text-align:center;margin:16px 0;">
-          <div style="display:inline-block;text-align:center;">
-            <div style="background:#e74c3c;color:#fff;padding:8px 20px;border-radius:6px 6px 0 0;font-weight:700;font-size:13px;">Self-Actualization</div>
-            <div style="background:#e67e22;color:#fff;padding:8px 30px;font-weight:600;font-size:13px;">Esteem</div>
-            <div style="background:#f1c40f;color:#333;padding:8px 44px;font-weight:600;font-size:13px;">Love / Belonging</div>
-            <div style="background:#2ecc71;color:#fff;padding:8px 58px;font-weight:600;font-size:13px;">Safety</div>
-            <div style="background:#3498db;color:#fff;padding:8px 72px;border-radius:0 0 6px 6px;font-weight:600;font-size:13px;">Physiological</div>
-          </div>
+        <h3>Maslow's Hierarchy (<span class="year">1943</span>)</h3>
+        <div class="pyramid">
+          <span class="pyramid-level" style="background:#e74c3c;width:50%;border-radius:6px 6px 0 0;">Self-Actualization</span>
+          <span class="pyramid-level" style="background:#e67e22;width:60%;">Esteem</span>
+          <span class="pyramid-level" style="background:#f1c40f;color:#333;width:70%;">Love / Belonging</span>
+          <span class="pyramid-level" style="background:#2ecc71;width:80%;">Safety</span>
+          <span class="pyramid-level" style="background:#3498db;width:90%;border-radius:0 0 6px 6px;">Physiological</span>
         </div>
-        <ul>
-          <li>Must fulfill lower needs before higher ones become motivating</li>
-          <li><span class="hl-pink">Research support is weak</span>; theory is vague</li>
-          <li>But influential in focusing on meeting employee needs</li>
-        </ul>
+        <p><span class="hl-pink">Research support is weak</span>, but influential in meeting employee needs.</p>
 
-        <h3>Herzberg's Two-Factor Theory (<span class="year">1968</span>)</h3>
+        <h3>Herzberg's Two-Factor (<span class="year">1968</span>)</h3>
         <div class="comparison">
           <div class="compare-box negative" style="background:#fff5f5;border-color:#e6c0c0;">
-            <h4>🐾 Hygiene Factors (Animal Needs)</h4>
-            <p style="font-size:13px">Pay, supervision, coworkers, policies</p>
-            <p style="font-size:13px"><strong>→ Prevent dissatisfaction</strong></p>
+            <h4>🐾 Hygiene</h4>
+            <p>Pay, supervision, coworkers → <strong>prevent dissatisfaction</strong></p>
           </div>
           <div class="compare-box positive">
-            <h4>🌱 Motivator Factors (Growth Needs)</h4>
-            <p style="font-size:13px">Achievement, recognition, responsibility, work itself</p>
-            <p style="font-size:13px"><strong>→ Produce satisfaction/motivation</strong></p>
+            <h4>🌱 Motivators</h4>
+            <p>Achievement, recognition → <strong>produce satisfaction</strong></p>
           </div>
         </div>
-        <div class="warning-box">
-          <div class="warn-title">⚠️ Note</div>
-          Most researchers consider it <strong>invalid</strong>, but it led to the important <strong>job enrichment</strong> movement.
-        </div>
-
-        <h2 id="ch4-reinforcement">Reinforcement Theory</h2>
-        <p>Behavior increases if followed by a reward — the <span class="term">Law of Effect</span> (<span class="person">Thorndike</span>, <span class="year">1913</span>).</p>
-        <ul>
-          <li><strong>Incentive systems:</strong> Piece rates, commissions</li>
-          <li>Rewards → ~<strong>16%</strong> increase in performance; monetary rewards → <strong>23%</strong> increase</li>
-          <li><em>Criticism:</em> Gives little insight into motivational processes</li>
-        </ul>
 
         <h2 id="ch4-expectancy">Expectancy Theory (<span class="person">Vroom</span>, <span class="year">1964</span>)</h2>
         <div class="formula">
           <div class="formula-label">Core Formula</div>
-          Force = Expectancy × Σ(Valences × Instrumentalities)
+          Force = E × Σ(V × I)
         </div>
-        <table class="study-table">
-          <tr><th>Component</th><th>Meaning</th><th>Range</th></tr>
-          <tr><td><strong>Expectancy</strong></td><td>Belief about ability to perform</td><td>0 to 1.0</td></tr>
-          <tr><td><strong>Valence</strong></td><td>Value/desire for an outcome</td><td>Negative to Positive</td></tr>
-          <tr><td><strong>Instrumentality</strong></td><td>Belief that behavior leads to a reward</td><td>0 to 1.0</td></tr>
-        </table>
+        <div class="table-wrap">
+          <table class="study-table">
+            <tr><th>Component</th><th>Meaning</th></tr>
+            <tr><td><strong>Expectancy</strong></td><td>Belief about ability to perform (0–1.0)</td></tr>
+            <tr><td><strong>Valence</strong></td><td>Value/desire for outcome</td></tr>
+            <tr><td><strong>Instrumentality</strong></td><td>Belief behavior → reward (0–1.0)</td></tr>
+          </table>
+        </div>
         <div class="key-box">
-          <div class="key-title">🔑 Critical Rule</div>
-          All three must be <strong>HIGH</strong> for high motivation. If <strong>any = 0</strong>, there is <strong>no motivation</strong>.
+          <div class="key-title">🔑 Rule</div>
+          All three must be <strong>HIGH</strong>. If <strong>any = 0</strong>, no motivation.
         </div>
-        <p>Research supports predictions; relates more to <strong>effort</strong> than actual performance.</p>
 
-        <h2 id="ch4-efficacy">Self-Efficacy Theory (<span class="person">Bandura</span>, <span class="year">1982</span>)</h2>
+        <h2 id="ch4-efficacy">Self-Efficacy (<span class="person">Bandura</span>, <span class="year">1982</span>)</h2>
         <ul>
-          <li>Belief in one's own capabilities → motivation and performance</li>
-          <li><strong>Task-specific</strong> (unlike general self-esteem)</li>
-          <li><span class="term">Galatea effect</span>: Self-beliefs lead to better performance (self-fulfilling prophecy)</li>
-          <li>Enhanced through successive successes on increasingly difficult tasks</li>
-          <li>Mean correlation with performance: <span class="hl"><strong>.39</strong></span></li>
+          <li>Belief in own capabilities → motivation & performance</li>
+          <li><span class="term">Galatea effect</span>: Self-beliefs → better performance</li>
+          <li>Correlation with performance: <span class="hl"><strong>.39</strong></span></li>
         </ul>
 
         <h2 id="ch4-justice">Justice Theories</h2>
-
         <h3>Equity Theory (<span class="person">Adams</span>, <span class="year">1965</span>)</h3>
-        <p>People compare their <span class="hl">outcomes/inputs ratios</span> with others.</p>
+        <p>People compare <span class="hl">outcomes/inputs ratios</span> with others.</p>
         <div class="comparison">
-          <div class="compare-box negative">
-            <h4>😠 Underpayment Inequity</h4>
-            <p style="font-size:14px">→ <strong>Anger</strong></p>
-          </div>
-          <div class="compare-box" style="background:#fdf9e8;border:1px solid #e6d9b8;">
-            <h4 style="color:#b7950b">😰 Overpayment Inequity</h4>
-            <p style="font-size:14px">→ <strong>Guilt</strong></p>
-          </div>
+          <div class="compare-box negative"><h4>😠 Underpayment → Anger</h4></div>
+          <div class="compare-box" style="background:#fdf9e8;border:1px solid #e6d9b8;"><h4 style="color:#b7950b">😰 Overpayment → Guilt</h4></div>
         </div>
-        <p>Responses: Change inputs, change outcomes, or withdraw.</p>
-        <p><span class="person">Greenberg</span> (<span class="year">1990</span>): Pay cuts → <span class="hl-pink">increased stealing</span>.</p>
+        <p><span class="term">Distributive justice</span> = fairness of <strong>allocation</strong><br>
+        <span class="term">Procedural justice</span> = fairness of <strong>process</strong></p>
 
-        <h3>Fairness Theory</h3>
-        <ul>
-          <li><span class="term">Distributive justice</span>: Fairness of reward <strong>allocation</strong></li>
-          <li><span class="term">Procedural justice</span>: Fairness of the <strong>process</strong></li>
-          <li>Both relate to job performance, satisfaction, and intention to quit</li>
-          <li>Women value <strong>procedural</strong> justice more; men value <strong>distributive</strong> justice more</li>
-        </ul>
-
-        <h2 id="ch4-goals">Goal-Setting Theory (<span class="person">Locke & Latham</span>, <span class="year">1990</span>)</h2>
+        <h2 id="ch4-goals">Goal-Setting (<span class="person">Locke & Latham</span>, <span class="year">1990</span>)</h2>
         <div class="success-box">
-          <div class="success-title">⭐ Most Useful</div>
+          <div class="success-title">⭐ Most Useful Theory</div>
           Considered the <strong>most useful</strong> motivation theory for I/O psychologists.
         </div>
-        <p>Goals affect behavior by: directing attention, mobilizing effort, increasing persistence, motivating strategy search.</p>
-        <h4>Four Factors for Effectiveness:</h4>
+        <h4>Four Factors:</h4>
         <ol>
           <li><strong>Goal commitment/acceptance</strong></li>
           <li><strong>Feedback</strong> on progress</li>
-          <li><strong>Difficult and challenging</strong> goals</li>
-          <li><strong>Specific</strong> goals (not vague "do your best")</li>
+          <li><strong>Difficult & challenging</strong> goals</li>
+          <li><strong>Specific</strong> goals (not "do your best")</li>
         </ol>
-        <p>Self-set goals > organizationally assigned goals.</p>
-        <div class="warning-box">
-          <div class="warn-title">⚠️ Limitations</div>
-          May ignore other job aspects; goals can conflict; difficult goals + high stress → worse performance.
-        </div>
 
         <h2 id="ch4-action">Control & Action Theory</h2>
         <h3>Control Theory (<span class="person">Klein</span>, <span class="year">1989</span>)</h3>
-        <p>Extension of goal-setting theory; focuses on <strong>feedback</strong>.</p>
         <div class="process-flow">
-          <span class="process-step">Set Goal</span>
+          <span class="process-step">Goal</span>
           <span class="process-arrow">→</span>
           <span class="process-step">Feedback</span>
           <span class="process-arrow">→</span>
           <span class="process-step">Compare</span>
           <span class="process-arrow">→</span>
-          <span class="process-step">Modify Behavior</span>
-          <span style="color:var(--ink-lighter);padding:0 4px;font-size:13px;">or</span>
-          <span class="process-step" style="background:var(--accent4)">Modify Goal</span>
+          <span class="process-step">Modify</span>
         </div>
-
-        <h3>Action Theory (German — <span class="person">Frese & Zapf</span>)</h3>
+        <h3>Action Theory (<span class="person">Frese & Zapf</span>)</h3>
         <div class="process-flow">
           <span class="process-step" style="background:var(--accent4)">Desire</span>
           <span class="process-arrow">→</span>
-          <span class="process-step" style="background:var(--accent4)">Goal Dev.</span>
+          <span class="process-step" style="background:var(--accent4)">Goal</span>
           <span class="process-arrow">→</span>
-          <span class="process-step" style="background:var(--accent4)">Plan Gen.</span>
+          <span class="process-step" style="background:var(--accent4)">Plan</span>
           <span class="process-arrow">→</span>
-          <span class="process-step" style="background:var(--accent4)">Plan Exec.</span>
+          <span class="process-step" style="background:var(--accent4)">Execute</span>
           <span class="process-arrow">→</span>
           <span class="process-step" style="background:var(--accent4)">Feedback</span>
         </div>
-        <ul>
-          <li><strong>External tasks</strong> (assigned) vs. <strong>internal tasks</strong> (chosen)</li>
-          <li><span class="hl-green">Action-oriented</span> people → better performance</li>
-          <li><span class="hl-pink">State-oriented</span> → difficulty committing, procrastinate</li>
-        </ul>
 
+        <div class="chapter-nav">
+          <button class="chapter-nav-btn" onclick="scrollToEl('#ch3')">← Ch 3</button>
+          <button class="chapter-nav-btn" onclick="scrollToEl('#ch5')">Ch 5 →</button>
+        </div>
         <div class="page-num">— 4 —</div>
       </div>
     </section>
 
-    <!-- ═══════════════════════════════════════════ -->
-    <!-- CHAPTER 5: JOB SATISFACTION -->
-    <!-- ═══════════════════════════════════════════ -->
+    <!-- ══════════ CH5: JOB SATISFACTION ══════════ -->
     <section class="chapter-page" id="ch5">
-      <div class="bookmark" onclick="this.classList.toggle('saved')" title="Bookmark"></div>
+      <div class="bookmark" onclick="this.classList.toggle('saved')"></div>
       <div class="chapter-header" style="background:linear-gradient(135deg,#1e8449,#27ae60)">
         <div class="ch-num">Chapter Five</div>
         <h1>Job Satisfaction & Attitudes</h1>
-        <div class="ch-desc">How employees feel about their work and why it matters</div>
+        <div class="ch-desc">How employees feel and why it matters</div>
         <div class="ch-icon">😊</div>
       </div>
       <div class="chapter-body lined-bg">
-
-        <h2>Approaches</h2>
+        <h2>Approaches & Scales</h2>
         <div class="comparison">
-          <div class="compare-box positive">
-            <h4>🌐 Global Approach</h4>
-            <p style="font-size:14px">Overall feeling about the job</p>
-          </div>
-          <div class="compare-box positive" style="background:#eff5fb;border-color:#b8cce6;">
-            <h4 style="color:var(--accent2)">🔍 Facet Approach</h4>
-            <p style="font-size:14px">Satisfaction with specific aspects: pay, promotion, supervision, coworkers, work itself</p>
-          </div>
+          <div class="compare-box positive"><h4>🌐 Global</h4><p>Overall feeling about job</p></div>
+          <div class="compare-box positive" style="background:#eff5fb;border-color:#b8cce6;"><h4 style="color:var(--accent2)">🔍 Facet</h4><p>Pay, promotion, supervision, coworkers, work itself</p></div>
         </div>
-        <p>Americans: Most satisfied with <span class="hl-green">nature of work, supervision, coworkers</span>; least satisfied with <span class="hl-pink">pay and promotion</span>.</p>
-
-        <h3>Assessment Scales</h3>
-        <table class="study-table">
-          <tr><th>Scale</th><th>Details</th><th>Note</th></tr>
-          <tr><td><strong>JDI</strong></td><td>Job Descriptive Index — 5 facets</td><td><span class="tag tag-green">Most Popular</span></td></tr>
-          <tr><td><strong>MSQ</strong></td><td>Minnesota Satisfaction Questionnaire — 20 facets</td><td>Intrinsic vs. extrinsic</td></tr>
-          <tr><td><strong>JIG</strong></td><td>Job in General Scale — 18 items</td><td>Global satisfaction</td></tr>
-        </table>
+        <div class="table-wrap">
+          <table class="study-table">
+            <tr><th>Scale</th><th>Details</th></tr>
+            <tr><td><strong>JDI</strong></td><td>5 facets — <span class="tag tag-green">Most Popular</span></td></tr>
+            <tr><td><strong>MSQ</strong></td><td>20 facets; intrinsic vs. extrinsic</td></tr>
+            <tr><td><strong>JIG</strong></td><td>Global; 18 items</td></tr>
+          </table>
+        </div>
 
         <h2 id="ch5-antecedents">Antecedents</h2>
-
-        <h3>Environmental Factors</h3>
+        <h3>Environmental</h3>
         <ul>
-          <li><strong>Job characteristics</strong> (<span class="person">Hackman & Oldham</span>): Skill variety, task identity, task significance, autonomy, feedback → job scope correlates <strong>.45</strong> with satisfaction</li>
-          <li><strong>Pay:</strong> More related to pay satisfaction (<strong>.36</strong>) than global satisfaction (<strong>.17</strong>); <span class="hl">fairness of pay matters more than level</span></li>
-          <li><strong>Justice:</strong> Distributive (<strong>.39</strong>) and procedural (<strong>.40</strong>) justice correlate with global satisfaction</li>
+          <li><strong>Job characteristics</strong>: scope correlates <strong>.45</strong> with satisfaction</li>
+          <li><strong>Pay fairness</strong> matters more than level</li>
+          <li><strong>Justice:</strong> Distributive (<strong>.39</strong>) & procedural (<strong>.40</strong>)</li>
         </ul>
-
-        <h3>Personal Factors</h3>
+        <h3>Personal</h3>
         <ul>
-          <li><strong>Personality:</strong> Negative affectivity (NA) correlates <strong>−.27</strong> with satisfaction; Internals (locus of control) more satisfied</li>
-          <li><strong>Gender:</strong> Few differences in global satisfaction</li>
-          <li><strong>Age:</strong> Curvilinear — dips around age 26–31, then increases</li>
-          <li><strong>Person-job fit:</strong> Smaller discrepancy → greater satisfaction; <span class="term">Growth Need Strength (GNS)</span> moderates</li>
+          <li>Negative affectivity: <strong>−.27</strong></li>
+          <li><strong>Age:</strong> Curvilinear — dips 26–31, then increases</li>
         </ul>
-
-        <h2 id="ch5-effects">Effects of Job Satisfaction</h2>
-        <table class="study-table">
-          <tr><th>Outcome</th><th>Relationship</th><th>Details</th></tr>
-          <tr><td>Job Performance</td><td><span class="year">.20</span></td><td>Modest; evidence that performance → rewards → satisfaction</td></tr>
-          <tr><td>Turnover</td><td>Negative</td><td>Dissatisfaction → intention to quit → turnover (moderated by unemployment rate)</td></tr>
-          <tr><td>Absence</td><td><span class="year">−.12</span></td><td>Small; many causes unrelated to satisfaction</td></tr>
-          <tr><td>Health</td><td>Negative</td><td>Dissatisfaction → physical symptoms, anxiety, depression</td></tr>
-          <tr><td>Life Satisfaction</td><td>Positive</td><td><span class="term">Spillover hypothesis</span> supported</td></tr>
-        </table>
 
         <h2 id="ch5-commitment">Organizational Commitment</h2>
-        <p>Attachment to the <strong>organization</strong> (vs. liking the job).</p>
-
-        <h3>Three Components (<span class="person">Meyer, Allen, & Smith</span>, <span class="year">1993</span>)</h3>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0;">
-          <div style="background:#fde8e8;padding:14px;border-radius:8px;text-align:center;">
+        <h3>Three Components (<span class="person">Meyer et al.</span>, <span class="year">1993</span>)</h3>
+        <div class="grid-3">
+          <div class="grid-card" style="background:#fde8e8;border-radius:8px;">
             <div style="font-size:24px">❤️</div>
-            <strong style="color:var(--accent)">Affective</strong>
-            <p style="font-size:12px;margin-top:4px"><em>Wants</em> to stay</p>
+            <strong style="color:var(--accent);font-size:13px">Affective</strong>
+            <p style="font-size:11px"><em>Wants</em> to stay</p>
           </div>
-          <div style="background:#e8f4fd;padding:14px;border-radius:8px;text-align:center;">
+          <div class="grid-card" style="background:#e8f4fd;border-radius:8px;">
             <div style="font-size:24px">🔗</div>
-            <strong style="color:var(--accent2)">Continuance</strong>
-            <p style="font-size:12px;margin-top:4px"><em>Needs</em> to stay</p>
+            <strong style="color:var(--accent2);font-size:13px">Continuance</strong>
+            <p style="font-size:11px"><em>Needs</em> to stay</p>
           </div>
-          <div style="background:#f0e8fd;padding:14px;border-radius:8px;text-align:center;">
+          <div class="grid-card" style="background:#f0e8fd;border-radius:8px;">
             <div style="font-size:24px">🤝</div>
-            <strong style="color:var(--accent4)">Normative</strong>
-            <p style="font-size:12px;margin-top:4px"><em>Ought</em> to stay</p>
+            <strong style="color:var(--accent4);font-size:13px">Normative</strong>
+            <p style="font-size:11px"><em>Ought</em> to stay</p>
           </div>
         </div>
         <div class="key-box">
-          <div class="key-title">🔑 Key Correlations</div>
-          <ul style="margin:0">
-            <li><strong>Affective</strong> most strongly relates to job satisfaction (<strong>.50</strong>) and performance (<strong>.22</strong>)</li>
-            <li>All three relate <strong>negatively</strong> to turnover</li>
-            <li><strong>Continuance</strong> relates <span class="hl-pink">negatively</span> to performance (<strong>−.09</strong>)</li>
-          </ul>
+          <div class="key-title">🔑 Correlations</div>
+          Affective → satisfaction (<strong>.50</strong>), performance (<strong>.22</strong>). Continuance → performance (<strong>−.09</strong>).
         </div>
 
         <h2 id="ch5-emotions">Emotions at Work</h2>
-        <ul>
-          <li><strong>Emotional states</strong> (immediate, specific) vs. <strong>Moods</strong> (longer-term, general)</li>
-          <li>Positive moods → <span class="hl-green">creativity, satisfaction, performance, OCB</span></li>
-          <li>Negative moods → <span class="hl-pink">dissatisfaction, absence, turnover, CWB</span></li>
-        </ul>
-
-        <h3>Emotional Labor</h3>
         <div class="comparison">
-          <div class="compare-box positive">
-            <h4>Deep Acting ✅</h4>
-            <p style="font-size:13px">Genuinely feeling the emotion → positive effects, higher satisfaction</p>
-          </div>
-          <div class="compare-box negative">
-            <h4>Surface Acting ❌</h4>
-            <p style="font-size:13px">Faking → emotional dissonance, exhaustion, lower satisfaction</p>
-          </div>
+          <div class="compare-box positive"><h4>Deep Acting ✅</h4><p>Genuinely feeling → positive effects</p></div>
+          <div class="compare-box negative"><h4>Surface Acting ❌</h4><p>Faking → exhaustion, lower satisfaction</p></div>
         </div>
-        <p>Autonomy/control reduces negative effects. Customers can detect the difference!</p>
 
-        <h3>Cultural Values (<span class="person">Hofstede</span>)</h3>
-        <table class="study-table">
-          <tr><th>Dimension</th><th>Description</th></tr>
-          <tr><td>Individualism / Collectivism</td><td>Self vs. group focus</td></tr>
-          <tr><td>Masculinity</td><td>Achievement vs. well-being emphasis</td></tr>
-          <tr><td>Power Distance</td><td>Tolerance for status differences</td></tr>
-          <tr><td>Uncertainty Avoidance</td><td>Comfort with unpredictability</td></tr>
-        </table>
-
+        <div class="chapter-nav">
+          <button class="chapter-nav-btn" onclick="scrollToEl('#ch4')">← Ch 4</button>
+          <button class="chapter-nav-btn" onclick="scrollToEl('#ch6')">Ch 6 →</button>
+        </div>
         <div class="page-num">— 5 —</div>
       </div>
     </section>
 
-    <!-- ═══════════════════════════════════════════ -->
-    <!-- CHAPTER 6: PRODUCTIVE & CWB -->
-    <!-- ═══════════════════════════════════════════ -->
+    <!-- ══════════ CH6: PRODUCTIVE & CWB ══════════ -->
     <section class="chapter-page" id="ch6">
-      <div class="bookmark" onclick="this.classList.toggle('saved')" title="Bookmark"></div>
+      <div class="bookmark" onclick="this.classList.toggle('saved')"></div>
       <div class="chapter-header" style="background:linear-gradient(135deg,#922b21,#c0392b)">
         <div class="ch-num">Chapter Six</div>
         <h1>Productive & Counterproductive Behavior</h1>
-        <div class="ch-desc">Task performance, OCB, and the dark side of work behavior</div>
+        <div class="ch-desc">Task performance, OCB, and the dark side</div>
         <div class="ch-icon">⚡</div>
       </div>
       <div class="chapter-body lined-bg">
-
-        <h2>Three Classes of Performance</h2>
-        <p>(<span class="person">Rotundo & Sackett</span>, <span class="year">2002</span>)</p>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0;">
-          <div style="background:#e8f8f0;padding:14px;border-radius:8px;border-top:3px solid var(--accent3);text-align:center;">
-            <strong style="color:var(--accent3)">Task Performance</strong>
-            <p style="font-size:12px;margin-top:4px">Core job tasks</p>
+        <h2>Three Performance Classes</h2>
+        <div class="grid-3">
+          <div class="grid-card" style="background:#e8f8f0;border-radius:8px;border-top:3px solid var(--accent3);">
+            <strong style="color:var(--accent3);font-size:13px">Task</strong>
+            <p style="font-size:11px">Core tasks</p>
           </div>
-          <div style="background:#e8f0f8;padding:14px;border-radius:8px;border-top:3px solid var(--accent2);text-align:center;">
-            <strong style="color:var(--accent2)">OCB</strong>
-            <p style="font-size:12px;margin-top:4px">Goes beyond core, benefits org</p>
+          <div class="grid-card" style="background:#e8f0f8;border-radius:8px;border-top:3px solid var(--accent2);">
+            <strong style="color:var(--accent2);font-size:13px">OCB</strong>
+            <p style="font-size:11px">Beyond core</p>
           </div>
-          <div style="background:#f8e8e8;padding:14px;border-radius:8px;border-top:3px solid var(--accent);text-align:center;">
-            <strong style="color:var(--accent)">CWB</strong>
-            <p style="font-size:12px;margin-top:4px">Harmful to org & people</p>
+          <div class="grid-card" style="background:#f8e8e8;border-radius:8px;border-top:3px solid var(--accent);">
+            <strong style="color:var(--accent);font-size:13px">CWB</strong>
+            <p style="font-size:11px">Harmful</p>
           </div>
         </div>
 
         <h2 id="ch6-task">Task Performance</h2>
         <p>Requires <span class="hl">ability + motivation</span> (can be blocked by <strong>constraints</strong>).</p>
-
-        <h3>Personal Characteristics</h3>
         <ul>
-          <li><strong>Cognitive ability</strong> → predicts performance (more for complex jobs)</li>
-          <li><strong>Big Five:</strong> <span class="hl-green">Conscientiousness</span> = best overall predictor. Others predict for specific jobs (e.g., extraversion for sales)</li>
-          <li><strong>Locus of control:</strong> Internals → self-development; Externals → structured tasks</li>
-          <li><strong>Age:</strong> Little/no decline; older workers may perform slightly better, more OCB, fewer accidents</li>
+          <li><span class="hl-green">Conscientiousness</span> = best overall Big Five predictor</li>
+          <li><strong>Cognitive ability</strong> predicts more for complex jobs</li>
         </ul>
 
-        <h3>Environmental Factors</h3>
-
-        <h4>Job Characteristics Theory (<span class="person">Hackman & Oldham</span>)</h4>
+        <h4>Job Characteristics (Hackman & Oldham)</h4>
         <div class="formula">
-          <div class="formula-label">Motivating Potential Score</div>
-          MPS = (Skill Variety + Task Significance + Task Identity) / 3 × Autonomy × Feedback
+          <div class="formula-label">MPS</div>
+          (SV + TS + TI)/3 × A × F
         </div>
-        <p>High MPS → experienced meaningfulness, responsibility, knowledge of results → motivation, satisfaction, performance. Moderated by <span class="term">Growth Need Strength (GNS)</span>.</p>
 
-        <h4>Other Environmental Factors</h4>
+        <h2 id="ch6-ocb">OCB</h2>
         <ul>
-          <li><strong>Incentive systems:</strong> Can increase productivity if employees can perform better, want the incentives, face few constraints</li>
-          <li><strong>Human factors/ergonomics:</strong> Design of displays, controls, computer-human interaction
-            <ul>
-              <li>Digital displays > two-point for accuracy</li>
-              <li>Controls should be logical, touchable, provide feedback</li>
-            </ul>
-          </li>
-          <li><strong>CSCW:</strong> Technology for collaboration; e-mail groups = less inhibited, more trouble coordinating</li>
-          <li><strong>Organizational constraints:</strong> Job info, tools, materials, budget, help, preparation, time, work environment → lower performance, satisfaction, higher frustration</li>
+          <li><strong>Altruism</strong> (helping) + <strong>Compliance</strong> (following rules)</li>
+          <li><span class="tag tag-blue">OCBI</span> helps individuals ↔ <span class="tag tag-green">OCBO</span> helps org</li>
+          <li>Higher OCB → <span class="hl-green">higher productivity, customer satisfaction</span></li>
         </ul>
 
-        <h2 id="ch6-ocb">Organizational Citizenship Behavior (OCB)</h2>
-        <div class="comparison">
-          <div class="compare-box positive">
-            <h4>🤲 Altruism</h4>
-            <p style="font-size:14px">Helping others</p>
-          </div>
-          <div class="compare-box positive" style="background:#eff5fb;border-color:#b8cce6;">
-            <h4 style="color:var(--accent2)">📋 Compliance</h4>
-            <p style="font-size:14px">Following rules</p>
-          </div>
-        </div>
-        <p><span class="tag tag-blue">OCBI</span> helps individuals ↔ <span class="tag tag-green">OCBO</span> helps organization</p>
-        <ul>
-          <li><strong>Antecedents:</strong> Job satisfaction, affective commitment, fairness, good supervisor relations, positive and negative affectivity</li>
-          <li>Higher OCB in groups → <span class="hl-green">higher productivity, customer satisfaction, fewer defects</span></li>
-          <li>Can be <strong>strategic</strong> (used to get promotions, then reduced)</li>
-        </ul>
-
-        <h2 id="ch6-cwb">CWB — Withdrawal</h2>
-
-        <h3>Absence</h3>
-        <ul>
-          <li>Small correlation with job satisfaction (<strong>−.10</strong>)</li>
-          <li>Best predictors: <span class="hl">prior absence history + organizational absence policy</span></li>
-          <li>Also: family responsibilities, <strong>absence culture</strong> of work group</li>
-        </ul>
-
-        <h3>Lateness</h3>
-        <ul>
-          <li>Related to commuting, work-family conflict, national culture</li>
-          <li>Lateness attitudes predict lateness better than general job attitudes</li>
-        </ul>
-
-        <h3>Turnover</h3>
+        <h2 id="ch6-cwb">CWB & Withdrawal</h2>
+        <h3>Turnover Process</h3>
         <div class="process-flow">
           <span class="process-step" style="background:var(--accent)">Dissatisfaction</span>
           <span class="process-arrow">→</span>
-          <span class="process-step" style="background:var(--accent)">Intention to Quit</span>
+          <span class="process-step" style="background:var(--accent)">Intent to Quit</span>
           <span class="process-arrow">→</span>
           <span class="process-step" style="background:var(--accent)">Turnover</span>
         </div>
         <ul>
-          <li>Moderated by <strong>unemployment rate</strong> (availability of alternatives)</li>
+          <li>Moderated by <strong>unemployment rate</strong></li>
           <li>Both <span class="hl-green">best</span> AND <span class="hl-pink">worst</span> performers most likely to quit</li>
+          <li><strong>CWB predictors:</strong> Trait anger, low agreeableness, low conscientiousness</li>
         </ul>
 
-        <h3>Aggression, Sabotage, Theft</h3>
-        <ul>
-          <li>Very common (78% made fun of someone; 52% took property)</li>
-          <li>Model: Stressful conditions/injustice → negative emotions → CWB (if low perceived control) or constructive behavior (if high control)</li>
-          <li><strong>Personality predictors:</strong> Trait anger, negative affectivity, low agreeableness, low conscientiousness, low emotional stability</li>
-        </ul>
-
+        <div class="chapter-nav">
+          <button class="chapter-nav-btn" onclick="scrollToEl('#ch5')">← Ch 5</button>
+          <button class="chapter-nav-btn" onclick="scrollToEl('#ch7')">Ch 7 →</button>
+        </div>
         <div class="page-num">— 6 —</div>
       </div>
     </section>
 
-    <!-- ═══════════════════════════════════════════ -->
-    <!-- CHAPTER 7: STRESS & HEALTH -->
-    <!-- ═══════════════════════════════════════════ -->
+    <!-- ══════════ CH7: STRESS ══════════ -->
     <section class="chapter-page" id="ch7">
-      <div class="bookmark" onclick="this.classList.toggle('saved')" title="Bookmark"></div>
+      <div class="bookmark" onclick="this.classList.toggle('saved')"></div>
       <div class="chapter-header" style="background:linear-gradient(135deg,#1b4f72,#2471a3)">
         <div class="ch-num">Chapter Seven</div>
         <h1>Occupational Stress & Health</h1>
-        <div class="ch-desc">Stressors, strains, burnout, and coping at work</div>
+        <div class="ch-desc">Stressors, strains, burnout, and coping</div>
         <div class="ch-icon">🧠</div>
       </div>
       <div class="chapter-body lined-bg">
-
         <h2>Key Concepts</h2>
         <ul>
-          <li><span class="term">Job stressor</span>: Condition requiring an adaptive response</li>
-          <li><span class="term">Job strain</span>: Negative reaction to a stressor
+          <li><span class="term">Job stressor</span>: Condition requiring adaptive response</li>
+          <li><span class="term">Job strain</span>: Negative reaction
             <ul>
-              <li><span class="tag tag-purple">Psychological</span> — Anger, anxiety, frustration, dissatisfaction</li>
-              <li><span class="tag tag-red">Physical</span> — Headaches, stomach distress, heart disease</li>
-              <li><span class="tag tag-blue">Behavioral</span> — Accidents, smoking, substance use, turnover</li>
+              <li><span class="tag tag-purple">Psychological</span> — anger, anxiety</li>
+              <li><span class="tag tag-red">Physical</span> — headaches, heart disease</li>
+              <li><span class="tag tag-blue">Behavioral</span> — accidents, smoking</li>
             </ul>
           </li>
         </ul>
 
-        <h3>Stress Process (5 Steps)</h3>
+        <h3>Stress Process</h3>
         <div class="process-flow">
-          <span class="process-step">Objective Stressor</span>
+          <span class="process-step">Stressor</span>
           <span class="process-arrow">→</span>
           <span class="process-step">Perception</span>
           <span class="process-arrow">→</span>
           <span class="process-step" style="background:var(--accent)">Appraisal</span>
           <span class="process-arrow">→</span>
-          <span class="process-step">Short-term Strain</span>
-          <span class="process-arrow">→</span>
-          <span class="process-step" style="background:#7f8c8d">Long-term Strain</span>
+          <span class="process-step">Strain</span>
         </div>
 
-        <h2 id="ch7-stressors">Job Stressors</h2>
-
-        <h3>Role Ambiguity & Role Conflict</h3>
+        <h2 id="ch7-stressors">Stressors</h2>
         <ul>
-          <li><strong>Role ambiguity:</strong> Uncertainty about job functions</li>
-          <li><strong>Role conflict:</strong> Incompatible demands
-            <ul>
-              <li><span class="tag tag-blue">Intrarole</span> = within work</li>
-              <li><span class="tag tag-purple">Extrarole</span> = work vs. nonwork</li>
-            </ul>
-          </li>
-          <li>Associated with low satisfaction, high anxiety, intention to quit</li>
-          <li>Weak correlation with actual performance and absence</li>
+          <li><strong>Role ambiguity:</strong> Uncertainty about functions</li>
+          <li><strong>Role conflict:</strong> <span class="tag tag-blue">Intrarole</span> (within work) vs. <span class="tag tag-purple">Extrarole</span> (work vs. nonwork)</li>
+          <li><strong>Workload:</strong> Quantitative (amount) & Qualitative (difficulty)</li>
         </ul>
 
-        <h3>Workload</h3>
-        <ul>
-          <li><strong>Quantitative</strong> (amount) and <strong>Qualitative</strong> (difficulty)</li>
-          <li>Related to all three strain types</li>
-        </ul>
-
-        <h3>Social Stressors</h3>
-        <p>Interpersonal conflicts, mistreatment, incivility, bullying, mobbing → anxiety, depression, physical symptoms, dissatisfaction.</p>
-
-        <h3>Control</h3>
-        <ul>
-          <li>High control → <span class="hl-green">higher satisfaction, commitment, performance; lower distress</span></li>
-          <li><strong>Machine pacing</strong> (low control) → higher stress hormones</li>
-        </ul>
         <div class="key-box">
           <div class="key-title">🔑 Demand/Control Model (<span class="person">Karasek</span>, <span class="year">1979</span>)</div>
-          Demands lead to strain <strong>only when control is insufficient</strong>. High control <strong>buffers</strong> negative effects.
+          Demands → strain <strong>only when control is insufficient</strong>. High control <strong>buffers</strong> negative effects.
         </div>
 
-        <h2 id="ch7-conflict">Work-Family Conflict</h2>
+        <h3>Work-Family Conflict</h3>
         <ul>
-          <li>Work demands ↔ family demands</li>
-          <li>Associated with <span class="hl-pink">low satisfaction, anxiety, depression, physical symptoms, absence/lateness</span></li>
           <li>Reduced by: <strong>flexible schedules, on-site child care, supportive supervisors</strong></li>
-          <li>Can have positive effects too (enhanced self-esteem, social support)</li>
         </ul>
 
-        <h2 id="ch7-burnout">Burnout</h2>
-        <p>(Measured by <span class="term">Maslach Burnout Inventory</span>)</p>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0;">
-          <div style="background:#fde8e8;padding:14px;border-radius:8px;text-align:center;">
-            <div style="font-size:24px">😩</div>
-            <strong style="color:var(--accent);font-size:13px">Emotional Exhaustion</strong>
-            <p style="font-size:11px;margin-top:4px">Fatigue, absence</p>
+        <h2 id="ch7-burnout">Burnout (Maslach)</h2>
+        <div class="grid-3">
+          <div class="grid-card" style="background:#fde8e8;border-radius:8px;">
+            <div style="font-size:20px">😩</div>
+            <strong style="color:var(--accent);font-size:11px">Emotional Exhaustion</strong>
           </div>
-          <div style="background:#e8f0f8;padding:14px;border-radius:8px;text-align:center;">
-            <div style="font-size:24px">😤</div>
-            <strong style="color:var(--accent2);font-size:13px">Depersonalization</strong>
-            <p style="font-size:11px;margin-top:4px">Cynical/callous toward others</p>
+          <div class="grid-card" style="background:#e8f0f8;border-radius:8px;">
+            <div style="font-size:20px">😤</div>
+            <strong style="color:var(--accent2);font-size:11px">Depersonalization</strong>
           </div>
-          <div style="background:#f0e8fd;padding:14px;border-radius:8px;text-align:center;">
-            <div style="font-size:24px">📉</div>
-            <strong style="color:var(--accent4);font-size:13px">Reduced Accomplishment</strong>
-            <p style="font-size:11px;margin-top:4px">Low motivation, poor performance</p>
+          <div class="grid-card" style="background:#f0e8fd;border-radius:8px;">
+            <div style="font-size:20px">📉</div>
+            <strong style="color:var(--accent4);font-size:11px">Reduced Accomp.</strong>
           </div>
         </div>
         <div class="success-box">
-          <div class="success-title">✅ How to Reduce Burnout</div>
-          <strong>Respite</strong> (vacations, psychological detachment) and <strong>emotional support from managers</strong>.
+          <div class="success-title">✅ Reduce Burnout</div>
+          <strong>Respite</strong> (vacations, detachment) + <strong>emotional support from managers</strong>.
         </div>
 
+        <div class="chapter-nav">
+          <button class="chapter-nav-btn" onclick="scrollToEl('#ch6')">← Ch 6</button>
+          <button class="chapter-nav-btn" onclick="scrollToEl('#ch8')">Ch 8 →</button>
+        </div>
         <div class="page-num">— 7 —</div>
       </div>
     </section>
 
-    <!-- ═══════════════════════════════════════════ -->
-    <!-- CHAPTER 8: INDUSTRIAL BOREDOM -->
-    <!-- ═══════════════════════════════════════════ -->
+    <!-- ══════════ CH8: BOREDOM ══════════ -->
     <section class="chapter-page" id="ch8">
-      <div class="bookmark" onclick="this.classList.toggle('saved')" title="Bookmark"></div>
+      <div class="bookmark" onclick="this.classList.toggle('saved')"></div>
       <div class="chapter-header" style="background:linear-gradient(135deg,#616a6b,#839192)">
         <div class="ch-num">Chapter Eight</div>
         <h1>Industrial Boredom</h1>
-        <div class="ch-desc">When work becomes uninteresting — causes, effects, and solutions</div>
+        <div class="ch-desc">When work becomes uninteresting</div>
         <div class="ch-icon">😴</div>
       </div>
       <div class="chapter-body lined-bg">
-
         <h2>Definition</h2>
-        <p>Mental/psychological fatigue leading to <strong>work decrement</strong>, associated with <span class="hl">repetitive, uninteresting work</span>.</p>
-        <blockquote style="border-left:3px solid var(--ink-lighter);padding-left:16px;margin:16px 0;font-style:italic;color:var(--ink-light);">
-          "An unpleasant, transient affective state in which the individual feels a pervasive lack of interest." — <span class="person">Fisher</span>
-        </blockquote>
+        <p>Mental/psychological fatigue from <span class="hl">repetitive, uninteresting work</span>.</p>
 
         <h2>Causes & Remedies</h2>
-        <table class="study-table">
-          <tr><th>Cause</th><th>Remedy</th></tr>
-          <tr><td><strong>Repetitive work</strong></td><td>Job rotation / exchange of jobs</td></tr>
-          <tr><td><strong>Long rest pauses</strong></td><td>Frequent, short rest pauses</td></tr>
-          <tr><td><strong>Unfavorable ambience</strong></td><td>Introduction of music (<span class="person">Kerr</span> <span class="year">1945</span>: improved production & attitude)</td></tr>
-          <tr><td><strong>Intelligence mismatch</strong></td><td>Assign work based on capability and interest</td></tr>
-          <tr><td><strong>Incomplete tasks</strong></td><td>Divide tasks into completable sub-parts</td></tr>
-        </table>
+        <div class="table-wrap">
+          <table class="study-table">
+            <tr><th>Cause</th><th>Remedy</th></tr>
+            <tr><td>Repetitive work</td><td>Job rotation</td></tr>
+            <tr><td>Long rest pauses</td><td>Frequent, short rests</td></tr>
+            <tr><td>Unfavorable ambience</td><td>Music (<span class="person">Kerr</span> <span class="year">1945</span>)</td></tr>
+            <tr><td>Intelligence mismatch</td><td>Match capability/interest</td></tr>
+            <tr><td>Incomplete tasks</td><td>Completable sub-parts</td></tr>
+          </table>
+        </div>
 
-        <h2 id="ch8-effects">Effects of Boredom</h2>
+        <h2 id="ch8-effects">Effects & How to Reduce</h2>
         <ul>
-          <li>Reduced efficiency, lost interest, lack of satisfaction</li>
-          <li>Production downfall</li>
-          <li>Health problems (sleepiness, nervousness, anxiety, laziness)</li>
-          <li>Sarcasm, lack of concentration</li>
+          <li>Reduced efficiency, production downfall</li>
+          <li>Health problems (sleepiness, anxiety)</li>
         </ul>
-
-        <h3>How to Reduce</h3>
+        <h4>Solutions:</h4>
         <ul>
-          <li>Psychological guidance/counseling for neurotic workers</li>
           <li>Automate repetitive work</li>
-          <li>Group discussions</li>
-          <li>Feeling of progress/experience</li>
-          <li>Social events (picnics, get-togethers)</li>
+          <li>Group discussions, social events</li>
           <li>Encourage informal groups</li>
-          <li>Give responsibility and decision-making opportunities</li>
+          <li>Give responsibility & decision-making</li>
         </ul>
 
+        <div class="chapter-nav">
+          <button class="chapter-nav-btn" onclick="scrollToEl('#ch7')">← Ch 7</button>
+          <button class="chapter-nav-btn" onclick="scrollToEl('#chRef')">Reference →</button>
+        </div>
         <div class="page-num">— 8 —</div>
       </div>
     </section>
 
-    <!-- ═══════════════════════════════════════════ -->
-    <!-- QUICK REFERENCE -->
-    <!-- ═══════════════════════════════════════════ -->
+    <!-- ══════════ QUICK REFERENCE ══════════ -->
     <section class="chapter-page" id="chRef">
-      <div class="bookmark" onclick="this.classList.toggle('saved')" title="Bookmark"></div>
+      <div class="bookmark" onclick="this.classList.toggle('saved')"></div>
       <div class="chapter-header" style="background:linear-gradient(135deg,#b7950b,#f39c12)">
         <div class="ch-num">Quick Reference</div>
-        <h1>🎯 Key Concepts to Remember</h1>
-        <div class="ch-desc">Theorists, dates, and flashcards for rapid review</div>
+        <h1>🎯 Key Concepts</h1>
+        <div class="ch-desc">Theorists, dates, and flashcards</div>
         <div class="ch-icon">⭐</div>
       </div>
       <div class="chapter-body lined-bg">
+        <h2 id="ref-table">Key Theorists</h2>
+        <div class="table-wrap">
+          <table class="study-table">
+            <tr><th>Concept</th><th>Person</th><th>Year</th></tr>
+            <tr><td>Hawthorne Studies</td><td>Elton Mayo</td><td><span class="year">1927</span></td></tr>
+            <tr><td>Need Hierarchy</td><td>Maslow</td><td><span class="year">1943</span></td></tr>
+            <tr><td>Two-Factor</td><td>Herzberg</td><td><span class="year">1968</span></td></tr>
+            <tr><td>Law of Effect</td><td>Thorndike</td><td><span class="year">1913</span></td></tr>
+            <tr><td>Expectancy</td><td>Vroom</td><td><span class="year">1964</span></td></tr>
+            <tr><td>Self-Efficacy</td><td>Bandura</td><td><span class="year">1982</span></td></tr>
+            <tr><td>Equity</td><td>Adams</td><td><span class="year">1965</span></td></tr>
+            <tr><td>Goal-Setting</td><td>Locke & Latham</td><td><span class="year">1990</span></td></tr>
+            <tr><td>Control Theory</td><td>Klein</td><td><span class="year">1989</span></td></tr>
+            <tr><td>Job Characteristics</td><td>Hackman & Oldham</td><td><span class="year">1976</span></td></tr>
+            <tr><td>Groupthink</td><td>Janis</td><td><span class="year">1972</span></td></tr>
+            <tr><td>Social Facilitation</td><td>Zajonc</td><td><span class="year">1965</span></td></tr>
+            <tr><td>Demand/Control</td><td>Karasek</td><td><span class="year">1979</span></td></tr>
+            <tr><td>Burnout (MBI)</td><td>Maslach</td><td><span class="year">1998</span></td></tr>
+            <tr><td>Big Five</td><td>Barrick & Mount</td><td><span class="year">1991</span></td></tr>
+            <tr><td>Cultural Values</td><td>Hofstede</td><td><span class="year">2001</span></td></tr>
+            <tr><td>OCB</td><td>Smith, Organ, Near</td><td><span class="year">1983</span></td></tr>
+          </table>
+        </div>
 
-        <h2 id="ref-table">Key Theorists & Concepts</h2>
-        <table class="study-table">
-          <tr><th>Concept</th><th>Key Person / Source</th><th>Year</th></tr>
-          <tr><td>Hawthorne Studies</td><td>Elton Mayo</td><td><span class="year">1927</span></td></tr>
-          <tr><td>Need Hierarchy</td><td>Maslow</td><td><span class="year">1943</span></td></tr>
-          <tr><td>Two-Factor Theory</td><td>Herzberg</td><td><span class="year">1968</span></td></tr>
-          <tr><td>Reinforcement Theory</td><td>Thorndike (Law of Effect)</td><td><span class="year">1913</span></td></tr>
-          <tr><td>Expectancy Theory</td><td>Vroom</td><td><span class="year">1964</span></td></tr>
-          <tr><td>Self-Efficacy</td><td>Bandura</td><td><span class="year">1982</span></td></tr>
-          <tr><td>Equity Theory</td><td>Adams</td><td><span class="year">1965</span></td></tr>
-          <tr><td>Goal-Setting Theory</td><td>Locke & Latham</td><td><span class="year">1990</span></td></tr>
-          <tr><td>Control Theory</td><td>Klein</td><td><span class="year">1989</span></td></tr>
-          <tr><td>Action Theory</td><td>Frese & Zapf</td><td>—</td></tr>
-          <tr><td>Job Characteristics</td><td>Hackman & Oldham</td><td><span class="year">1976</span></td></tr>
-          <tr><td>Groupthink</td><td>Janis</td><td><span class="year">1972</span></td></tr>
-          <tr><td>Social Loafing</td><td>Latané, Williams, Harkins</td><td><span class="year">1979</span></td></tr>
-          <tr><td>Social Facilitation</td><td>Zajonc</td><td><span class="year">1965</span></td></tr>
-          <tr><td>Demand/Control Model</td><td>Karasek</td><td><span class="year">1979</span></td></tr>
-          <tr><td>Burnout (MBI)</td><td>Maslach</td><td><span class="year">1998</span></td></tr>
-          <tr><td>Big Five</td><td>Barrick & Mount</td><td><span class="year">1991</span></td></tr>
-          <tr><td>Cultural Values</td><td>Hofstede</td><td><span class="year">2001</span></td></tr>
-          <tr><td>OCB</td><td>Smith, Organ, Near</td><td><span class="year">1983</span></td></tr>
-        </table>
-
-        <h2 id="ref-flashcards">Flashcards <span style="font-size:14px;color:var(--ink-lighter);">(click to flip)</span></h2>
+        <h2 id="ref-flashcards">Flashcards <span style="font-size:13px;color:var(--ink-lighter);">(tap to flip)</span></h2>
         <div class="flashcards">
           <div class="flashcard" onclick="this.classList.toggle('flipped')">
             <div class="fc-question">What is the Hawthorne Effect?</div>
-            <div class="fc-answer">Workers improved productivity because they were being <strong>observed and given attention</strong>, not because of the physical changes (like lighting).</div>
+            <div class="fc-answer">Workers improved because they were <strong>observed and given attention</strong>, not because of physical changes.</div>
             <div class="fc-hint">tap to flip</div>
           </div>
           <div class="flashcard" onclick="this.classList.toggle('flipped')">
             <div class="fc-question">Expectancy Theory formula?</div>
-            <div class="fc-answer"><strong>Force = Expectancy × Σ(Valence × Instrumentality)</strong>. All components must be high; if any = 0, no motivation.</div>
+            <div class="fc-answer"><strong>Force = E × Σ(V × I)</strong>. All must be high; if any = 0, no motivation.</div>
             <div class="fc-hint">tap to flip</div>
           </div>
           <div class="flashcard" onclick="this.classList.toggle('flipped')">
-            <div class="fc-question">3 components of Organizational Commitment?</div>
-            <div class="fc-answer"><strong>1. Affective</strong> (wants to stay)<br><strong>2. Continuance</strong> (needs to stay)<br><strong>3. Normative</strong> (ought to stay)</div>
+            <div class="fc-question">3 components of Commitment?</div>
+            <div class="fc-answer"><strong>Affective</strong> (wants), <strong>Continuance</strong> (needs), <strong>Normative</strong> (ought)</div>
             <div class="fc-hint">tap to flip</div>
           </div>
           <div class="flashcard" onclick="this.classList.toggle('flipped')">
             <div class="fc-question">What is the Galatea Effect?</div>
-            <div class="fc-answer">Self-beliefs about one's capabilities lead to <strong>better performance</strong> — a self-fulfilling prophecy. (Bandura's Self-Efficacy Theory)</div>
+            <div class="fc-answer">Self-beliefs → <strong>better performance</strong> (self-fulfilling prophecy, Bandura)</div>
             <div class="fc-hint">tap to flip</div>
           </div>
           <div class="flashcard" onclick="this.classList.toggle('flipped')">
             <div class="fc-question">MPS Formula?</div>
-            <div class="fc-answer"><strong>(Skill Variety + Task Significance + Task Identity) / 3 × Autonomy × Feedback</strong> — Hackman & Oldham's Job Characteristics.</div>
+            <div class="fc-answer"><strong>(SV + TS + TI)/3 × Autonomy × Feedback</strong> — Hackman & Oldham</div>
             <div class="fc-hint">tap to flip</div>
           </div>
           <div class="flashcard" onclick="this.classList.toggle('flipped')">
             <div class="fc-question">3 components of Burnout?</div>
-            <div class="fc-answer"><strong>1. Emotional exhaustion</strong><br><strong>2. Depersonalization</strong><br><strong>3. Reduced personal accomplishment</strong><br>(Maslach Burnout Inventory)</div>
+            <div class="fc-answer"><strong>Emotional exhaustion</strong>, <strong>Depersonalization</strong>, <strong>Reduced accomplishment</strong></div>
             <div class="fc-hint">tap to flip</div>
           </div>
           <div class="flashcard" onclick="this.classList.toggle('flipped')">
             <div class="fc-question">Social Facilitation vs. Inhibition?</div>
-            <div class="fc-answer">Others' presence increases arousal.<br><strong>Simple tasks</strong> → improved (facilitation)<br><strong>Complex tasks</strong> → decreased (inhibition)<br>(Zajonc, 1965)</div>
+            <div class="fc-answer"><strong>Simple</strong> tasks → improved. <strong>Complex</strong> tasks → decreased. (Zajonc 1965)</div>
             <div class="fc-hint">tap to flip</div>
           </div>
           <div class="flashcard" onclick="this.classList.toggle('flipped')">
-            <div class="fc-question">Best overall Big Five predictor of job performance?</div>
-            <div class="fc-answer"><strong>Conscientiousness</strong> is the best overall predictor. Other traits predict better for specific jobs (e.g., extraversion for sales).</div>
+            <div class="fc-question">Best Big Five predictor?</div>
+            <div class="fc-answer"><strong>Conscientiousness</strong> is the best overall predictor of job performance.</div>
             <div class="fc-hint">tap to flip</div>
           </div>
           <div class="flashcard" onclick="this.classList.toggle('flipped')">
             <div class="fc-question">Demand/Control Model?</div>
-            <div class="fc-answer"><strong>Karasek (1979)</strong>: Job demands lead to strain <strong>only when control is insufficient</strong>. High control buffers the negative effects of high demands.</div>
+            <div class="fc-answer"><strong>Karasek</strong>: Demands → strain <strong>only when control is insufficient</strong>.</div>
             <div class="fc-hint">tap to flip</div>
           </div>
           <div class="flashcard" onclick="this.classList.toggle('flipped')">
-            <div class="fc-question">Hygiene vs. Motivator factors?</div>
-            <div class="fc-answer"><strong>Hygiene</strong> (pay, supervision) → prevent dissatisfaction<br><strong>Motivator</strong> (achievement, recognition) → produce satisfaction<br>(Herzberg's Two-Factor Theory)</div>
+            <div class="fc-question">Hygiene vs. Motivators?</div>
+            <div class="fc-answer"><strong>Hygiene</strong> (pay, supervision) → prevent dissatisfaction. <strong>Motivators</strong> (achievement) → produce satisfaction.</div>
             <div class="fc-hint">tap to flip</div>
           </div>
           <div class="flashcard" onclick="this.classList.toggle('flipped')">
-            <div class="fc-question">4 factors for effective goal-setting?</div>
-            <div class="fc-answer"><strong>1.</strong> Goal commitment/acceptance<br><strong>2.</strong> Feedback on progress<br><strong>3.</strong> Difficult & challenging goals<br><strong>4.</strong> Specific goals</div>
+            <div class="fc-question">4 Goal-Setting factors?</div>
+            <div class="fc-answer"><strong>1.</strong> Commitment <strong>2.</strong> Feedback <strong>3.</strong> Difficult goals <strong>4.</strong> Specific goals</div>
             <div class="fc-hint">tap to flip</div>
           </div>
           <div class="flashcard" onclick="this.classList.toggle('flipped')">
             <div class="fc-question">What is Groupthink?</div>
-            <div class="fc-answer"><strong>Janis (1972)</strong>: Groups make decisions that individuals know are poor. Caused by cohesiveness, strong leader, isolation, conformity pressure. Examples: Bay of Pigs, Challenger.</div>
+            <div class="fc-answer"><strong>Janis (1972)</strong>: Groups make decisions individuals know are poor. Caused by cohesiveness, strong leader, isolation.</div>
             <div class="fc-hint">tap to flip</div>
           </div>
         </div>
 
-        <div style="text-align:center;padding:32px 0 16px;font-size:20px;font-family:'Merriweather',serif;">
+        <div style="text-align:center;padding:24px 0 12px;font-size:18px;font-family:'Merriweather',serif;">
           🍀 Good luck on your exam! 🍀
         </div>
-
         <div class="page-num">— ✦ —</div>
       </div>
     </section>
@@ -2197,216 +1806,256 @@
 </main>
 
 <script>
-  // ─── SIDEBAR TOGGLE ───
-  const sidebar = document.getElementById('sidebar');
-  const mainContent = document.getElementById('mainContent');
-  const menuToggle = document.getElementById('menuToggle');
+// ─── SIDEBAR ───
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('sidebarOverlay');
+const mainContent = document.getElementById('mainContent');
+const isDesktop = () => window.innerWidth > 768;
 
-  menuToggle.addEventListener('click', () => {
-    if (window.innerWidth > 1024) {
-      sidebar.classList.toggle('collapsed');
-      mainContent.classList.toggle('expanded');
-    } else {
-      sidebar.classList.toggle('open');
+function openSidebar() {
+  if (isDesktop()) {
+    sidebar.classList.remove('desktop-collapsed');
+    sidebar.classList.add('open');
+    mainContent.classList.remove('expanded');
+  } else {
+    sidebar.classList.add('open');
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+}
+function closeSidebar() {
+  if (isDesktop()) {
+    sidebar.classList.add('desktop-collapsed');
+    mainContent.classList.add('expanded');
+  }
+  sidebar.classList.remove('open');
+  overlay.classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('menuToggle').addEventListener('click', () => {
+  if (isDesktop()) {
+    if (sidebar.classList.contains('desktop-collapsed')) openSidebar();
+    else closeSidebar();
+  } else {
+    openSidebar();
+  }
+});
+document.getElementById('sidebarClose').addEventListener('click', closeSidebar);
+overlay.addEventListener('click', closeSidebar);
+
+// Desktop: sidebar open by default
+if (isDesktop()) { sidebar.classList.add('open'); }
+
+// ─── TOC ───
+function toggleToc(el) {
+  const sub = el.parentElement.querySelector('.toc-sub-list');
+  document.querySelectorAll('.toc-chapter-title').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.toc-sub-list').forEach(s => { if (s !== sub) s.classList.remove('open'); });
+  el.classList.add('active');
+  sub.classList.toggle('open');
+}
+
+document.querySelectorAll('.toc-sub-item').forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    const id = link.getAttribute('href').slice(1);
+    const target = document.getElementById(id);
+    if (target) {
+      closeSidebar();
+      setTimeout(() => target.scrollIntoView({ behavior:'smooth', block:'start' }), 100);
+    }
+    document.querySelectorAll('.toc-sub-item').forEach(l => l.classList.remove('active'));
+    link.classList.add('active');
+  });
+});
+
+// ─── SCROLL TO HELPERS ───
+function scrollToEl(sel) {
+  const el = document.querySelector(sel);
+  if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+function scrollToTop() { window.scrollTo({ top:0, behavior:'smooth' }); }
+
+// ─── TABS ───
+function switchTab(e, id) {
+  const body = e.target.closest('.chapter-body');
+  body.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  body.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  e.target.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+
+// ─── COLLAPSIBLE ───
+function toggleCollapsible(btn) {
+  btn.classList.toggle('open');
+  btn.nextElementSibling.classList.toggle('open');
+}
+
+// ─── DARK MODE ───
+document.getElementById('darkToggle').addEventListener('click', () => {
+  document.body.classList.toggle('dark');
+  document.getElementById('darkToggle').textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+});
+
+// ─── PROGRESS ───
+window.addEventListener('scroll', () => {
+  const pct = Math.round((window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+  // Back to top
+  document.getElementById('backToTop').classList.toggle('visible', window.scrollY > 600);
+}, { passive:true });
+
+// ─── SCROLL REVEAL ───
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold:0.03 });
+document.querySelectorAll('.chapter-page').forEach(el => obs.observe(el));
+
+// ─── SEARCH ───
+const searchPanel = document.getElementById('searchPanel');
+const searchInput = document.getElementById('searchInput');
+const searchResults = document.getElementById('searchResults');
+
+const searchData = [];
+document.querySelectorAll('.chapter-body').forEach(body => {
+  const ch = body.closest('.chapter-page');
+  const title = ch.querySelector('h1').textContent;
+  const id = ch.id;
+  body.querySelectorAll('p,li,td,.note-box,.key-box,.warning-box,.success-box').forEach(p => {
+    if (p.textContent.trim().length > 10) {
+      searchData.push({ text:p.textContent.trim(), chapter:title, chId:id, el:p });
     }
   });
+});
 
-  // ─── TOC TOGGLE ───
-  function toggleToc(el) {
-    const chapter = el.parentElement;
-    const subList = chapter.querySelector('.toc-sub-list');
-    document.querySelectorAll('.toc-chapter-title').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.toc-sub-list').forEach(s => { if (s !== subList) s.classList.remove('open'); });
-    el.classList.add('active');
-    subList.classList.toggle('open');
+function openSearch() {
+  searchPanel.classList.add('active');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => searchInput.focus(), 100);
+}
+function closeSearch() {
+  searchPanel.classList.remove('active');
+  document.body.style.overflow = '';
+  searchInput.value = '';
+  searchResults.innerHTML = '<div class="search-empty"><div class="search-empty-icon">🔍</div><p>Start typing to search</p></div>';
+}
+
+document.getElementById('searchToggle').addEventListener('click', openSearch);
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim().toLowerCase();
+  if (q.length < 2) {
+    searchResults.innerHTML = '<div class="search-empty"><div class="search-empty-icon">🔍</div><p>Start typing to search</p></div>';
+    return;
   }
-
-  // ─── TOC LINKS ───
-  document.querySelectorAll('.toc-sub-item').forEach(link => {
-    link.addEventListener('click', e => {
-      e.preventDefault();
-      const targetId = link.getAttribute('href').slice(1);
-      const target = document.getElementById(targetId);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        if (window.innerWidth <= 1024) sidebar.classList.remove('open');
-      }
-      document.querySelectorAll('.toc-sub-item').forEach(l => l.classList.remove('active'));
-      link.classList.add('active');
-    });
-  });
-
-  // ─── TABS ───
-  function switchTab(e, tabId) {
-    const tabBar = e.target.closest('.chapter-body');
-    tabBar.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    tabBar.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-    e.target.classList.add('active');
-    document.getElementById(tabId).classList.add('active');
+  const hits = searchData.filter(d => d.text.toLowerCase().includes(q)).slice(0, 20);
+  searchResults.innerHTML = '';
+  if (!hits.length) {
+    searchResults.innerHTML = '<div class="search-empty"><div class="search-empty-icon">😕</div><p>No results found</p></div>';
+    return;
   }
+  hits.forEach(h => {
+    const div = document.createElement('div');
+    div.className = 'sr-item';
+    const i = h.text.toLowerCase().indexOf(q);
+    const s = Math.max(0, i - 30), e = Math.min(h.text.length, i + q.length + 50);
+    let snip = (s > 0 ? '…' : '') + h.text.substring(s, e) + (e < h.text.length ? '…' : '');
+    snip = snip.replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')','gi'), '<mark>$1</mark>');
+    div.innerHTML = `<div class="sr-chapter">${h.chapter}</div><div class="sr-text">${snip}</div>`;
+    div.addEventListener('click', () => {
+      closeSearch();
+      setTimeout(() => {
+        h.el.scrollIntoView({ behavior:'smooth', block:'center' });
+        h.el.style.background = 'var(--highlight)';
+        setTimeout(() => h.el.style.background = '', 2500);
+      }, 150);
+    });
+    searchResults.appendChild(div);
+  });
+});
 
-  // ─── COLLAPSIBLE ───
-  function toggleCollapsible(btn) {
-    btn.classList.toggle('open');
-    const content = btn.nextElementSibling;
-    content.classList.toggle('open');
+// ─── QUIZ ───
+const quizQs = [
+  { q:"Who conducted the Hawthorne Studies?", o:["Taylor","Elton Mayo","Maslow","Vroom"], a:1 },
+  { q:"If any Expectancy component = 0?", o:["Halved","Maximum","NO motivation","Same"], a:2 },
+  { q:"Best Big Five predictor of performance?", o:["Extraversion","Agreeableness","Openness","Conscientiousness"], a:3 },
+  { q:"The Galatea Effect is about?", o:["Group pressure","Self-beliefs → performance","Manager expectations","Social loafing"], a:1 },
+  { q:"3rd component of burnout?", o:["Dissatisfaction","Reduced accomplishment","Turnover","Illness"], a:1 },
+  { q:"Herzberg's Hygiene factors?", o:["Achievement, recognition","Pay, supervision, coworkers","Safety, love, esteem","Goals, feedback"], a:1 },
+  { q:"Affective commitment means?", o:["Needs to stay","Ought to stay","Wants to stay","Has to stay"], a:2 },
+  { q:"Karasek: When do demands cause strain?", o:["Always","Low pay","Low control","Vague goals"], a:2 },
+  { q:"Social facilitation improves?", o:["Complex tasks","Simple/well-learned","Brainstorming","Creative tasks"], a:1 },
+  { q:"Groupthink means?", o:["Better decisions","Groups make poor decisions","Brainstorming","Informal communication"], a:1 }
+];
+
+function openQuiz() {
+  const modal = document.getElementById('quizModal');
+  const content = document.getElementById('quizContent');
+  const picked = [...quizQs].sort(() => Math.random()-.5).slice(0,5);
+  content.innerHTML = '';
+  picked.forEach((q,i) => {
+    let h = `<div class="quiz-q" data-answer="${q.a}"><p>${i+1}. ${q.q}</p>`;
+    q.o.forEach((opt,j) => { h += `<div class="quiz-option" data-idx="${j}" onclick="selOpt(this)">${opt}</div>`; });
+    h += '</div>';
+    content.innerHTML += h;
+  });
+  const btn = document.getElementById('checkQuizBtn');
+  btn.textContent = 'Check Answers'; btn.disabled = false; btn.style.opacity = 1;
+  modal.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function selOpt(el) {
+  el.closest('.quiz-q').querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function checkQuiz() {
+  let score = 0;
+  document.querySelectorAll('.quiz-q').forEach(q => {
+    const a = parseInt(q.dataset.answer);
+    const sel = q.querySelector('.quiz-option.selected');
+    q.querySelectorAll('.quiz-option').forEach(o => {
+      if (parseInt(o.dataset.idx) === a) o.classList.add('correct');
+      if (o.classList.contains('selected') && parseInt(o.dataset.idx) !== a) o.classList.add('incorrect');
+      o.onclick = null;
+    });
+    if (sel && parseInt(sel.dataset.idx) === a) score++;
+  });
+  const btn = document.getElementById('checkQuizBtn');
+  btn.textContent = `Score: ${score}/5`; btn.disabled = true; btn.style.opacity = .7;
+}
+
+function closeQuiz() {
+  document.getElementById('quizModal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('quizBtn')?.addEventListener('click', openQuiz);
+document.getElementById('quizModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('quizModal')) closeQuiz();
+});
+
+// Touch swipe to close sidebar
+let touchStartX = 0;
+sidebar.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive:true });
+sidebar.addEventListener('touchmove', e => {
+  const diff = touchStartX - e.touches[0].clientX;
+  if (diff > 60) closeSidebar();
+}, { passive:true });
+
+// Resize handler
+window.addEventListener('resize', () => {
+  if (isDesktop()) {
+    overlay.classList.remove('active');
+    document.body.style.overflow = '';
+    if (!sidebar.classList.contains('desktop-collapsed')) sidebar.classList.add('open');
+  } else {
+    sidebar.classList.remove('open');
   }
-
-  // ─── DARK MODE ───
-  document.getElementById('darkToggle').addEventListener('click', () => {
-    document.body.classList.toggle('dark');
-    const btn = document.getElementById('darkToggle');
-    btn.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
-  });
-
-  // ─── PROGRESS BAR ───
-  window.addEventListener('scroll', () => {
-    const scrollTop = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = Math.round((scrollTop / docHeight) * 100);
-    document.getElementById('progressFill').style.width = pct + '%';
-    document.getElementById('progressPct').textContent = pct + '%';
-  });
-
-  // ─── SCROLL REVEAL ───
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-      }
-    });
-  }, { threshold: 0.05 });
-  document.querySelectorAll('.chapter-page').forEach(el => observer.observe(el));
-
-  // ─── SEARCH ───
-  const searchInput = document.getElementById('searchInput');
-  const searchOverlay = document.getElementById('searchOverlay');
-  const searchResultsList = document.getElementById('searchResultsList');
-
-  const searchableContent = [];
-  document.querySelectorAll('.chapter-body').forEach(body => {
-    const chapter = body.closest('.chapter-page');
-    const chTitle = chapter.querySelector('.chapter-header h1').textContent;
-    const chId = chapter.id;
-    const paragraphs = body.querySelectorAll('p, li, td, .note-box, .key-box, .warning-box, .success-box');
-    paragraphs.forEach(p => {
-      if (p.textContent.trim().length > 10) {
-        searchableContent.push({ text: p.textContent.trim(), chapter: chTitle, chId: chId, element: p });
-      }
-    });
-  });
-
-  searchInput.addEventListener('input', () => {
-    const query = searchInput.value.trim().toLowerCase();
-    if (query.length < 2) { searchOverlay.classList.remove('active'); return; }
-    const results = searchableContent.filter(item => item.text.toLowerCase().includes(query)).slice(0, 20);
-    searchResultsList.innerHTML = '';
-    if (results.length === 0) {
-      searchResultsList.innerHTML = '<p style="color:var(--ink-lighter);padding:16px;">No results found.</p>';
-    }
-    results.forEach(r => {
-      const div = document.createElement('div');
-      div.className = 'sr-item';
-      const idx = r.text.toLowerCase().indexOf(query);
-      const start = Math.max(0, idx - 40);
-      const end = Math.min(r.text.length, idx + query.length + 60);
-      let snippet = (start > 0 ? '...' : '') + r.text.substring(start, end) + (end < r.text.length ? '...' : '');
-      snippet = snippet.replace(new RegExp('(' + query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<mark>$1</mark>');
-      div.innerHTML = `<div class="sr-chapter">${r.chapter}</div><div class="sr-text">${snippet}</div>`;
-      div.addEventListener('click', () => {
-        searchOverlay.classList.remove('active');
-        searchInput.value = '';
-        r.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        r.element.style.background = 'var(--highlight)';
-        setTimeout(() => { r.element.style.background = ''; }, 3000);
-      });
-      searchResultsList.appendChild(div);
-    });
-    searchOverlay.classList.add('active');
-  });
-
-  searchOverlay.addEventListener('click', e => {
-    if (e.target === searchOverlay) {
-      searchOverlay.classList.remove('active');
-    }
-  });
-
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') searchOverlay.classList.remove('active');
-    if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); searchInput.focus(); }
-  });
-
-  // ─── QUIZ ───
-  const quizQuestions = [
-    { q: "Who conducted the Hawthorne Studies?", opts: ["Frederick Taylor", "Elton Mayo", "Abraham Maslow", "Victor Vroom"], answer: 1 },
-    { q: "In Expectancy Theory, if any component equals zero, what happens?", opts: ["Motivation is halved", "Motivation is maximum", "There is NO motivation", "Motivation stays constant"], answer: 2 },
-    { q: "Which Big Five trait is the best overall predictor of job performance?", opts: ["Extraversion", "Agreeableness", "Openness", "Conscientiousness"], answer: 3 },
-    { q: "What does the Galatea Effect refer to?", opts: ["Group pressure on performance", "Self-beliefs leading to better performance", "Manager expectations improving output", "Social loafing in groups"], answer: 1 },
-    { q: "The three components of burnout are emotional exhaustion, depersonalization, and...?", opts: ["Job dissatisfaction", "Reduced personal accomplishment", "Increased turnover", "Physical illness"], answer: 1 },
-    { q: "What are Herzberg's Hygiene factors?", opts: ["Achievement, recognition, responsibility", "Pay, supervision, coworkers, policies", "Safety, love, esteem", "Goals, feedback, autonomy"], answer: 1 },
-    { q: "Which type of commitment means the employee WANTS to stay?", opts: ["Continuance", "Normative", "Affective", "Occupational"], answer: 2 },
-    { q: "According to Karasek's model, when do demands cause strain?", opts: ["Always", "When pay is low", "When control is insufficient", "When goals are vague"], answer: 2 },
-    { q: "Social facilitation improves performance on which type of tasks?", opts: ["Complex/new tasks", "Simple/well-learned tasks", "Group brainstorming tasks", "Creative problem-solving tasks"], answer: 1 },
-    { q: "What is Groupthink?", opts: ["Better decisions through group consensus", "Groups making decisions individuals know are poor", "A brainstorming technique", "Informal group communication"], answer: 1 }
-  ];
-
-  document.getElementById('quizBtn').addEventListener('click', () => {
-    const modal = document.getElementById('quizModal');
-    const content = document.getElementById('quizContent');
-    // Pick 5 random questions
-    const shuffled = [...quizQuestions].sort(() => Math.random() - 0.5).slice(0, 5);
-    content.innerHTML = '';
-    shuffled.forEach((q, i) => {
-      let html = `<div class="quiz-q" data-answer="${q.answer}"><p>${i + 1}. ${q.q}</p>`;
-      q.opts.forEach((opt, j) => {
-        html += `<div class="quiz-option" data-idx="${j}" onclick="selectOption(this)">${opt}</div>`;
-      });
-      html += '</div>';
-      content.innerHTML += html;
-    });
-    document.getElementById('checkQuizBtn').style.display = 'inline-block';
-    modal.classList.add('active');
-  });
-
-  function selectOption(el) {
-    const parent = el.closest('.quiz-q');
-    parent.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected'));
-    el.classList.add('selected');
-  }
-
-  function checkQuiz() {
-    let score = 0;
-    const questions = document.querySelectorAll('.quiz-q');
-    questions.forEach(q => {
-      const correctIdx = parseInt(q.dataset.answer);
-      const selected = q.querySelector('.quiz-option.selected');
-      q.querySelectorAll('.quiz-option').forEach(o => {
-        if (parseInt(o.dataset.idx) === correctIdx) o.classList.add('correct');
-        if (o.classList.contains('selected') && parseInt(o.dataset.idx) !== correctIdx) o.classList.add('incorrect');
-        o.onclick = null;
-      });
-      if (selected && parseInt(selected.dataset.idx) === correctIdx) score++;
-    });
-    const btn = document.getElementById('checkQuizBtn');
-    btn.textContent = `Score: ${score}/${questions.length}`;
-    btn.disabled = true;
-    btn.style.opacity = 0.7;
-  }
-
-  function closeQuiz() {
-    document.getElementById('quizModal').classList.remove('active');
-    const btn = document.getElementById('checkQuizBtn');
-    btn.textContent = 'Check Answers';
-    btn.disabled = false;
-    btn.style.opacity = 1;
-    btn.style.display = 'inline-block';
-  }
-
-  // Close modal on overlay click
-  document.getElementById('quizModal').addEventListener('click', e => {
-    if (e.target === document.getElementById('quizModal')) closeQuiz();
-  });
+});
 </script>
-
 </body>
-  </html>
+</html>
